@@ -75,6 +75,43 @@
   var firstTime = ev.ceremonyTime || ev.partyTime || ev.receptionTime || '';
   var startAt = jst(ev.date, firstTime);
 
+  /* ---------- 付箋：专属链接里用 ?f=kcust 指定（k亲属 c观礼 u接待 s致辞 t祝酒） ---------- */
+  var fusenFlags = (params.get('f') || '').toLowerCase().replace(/[^kcust]/g, '');
+  var showCeremony = ev.ceremonyForAll !== false || /[kc]/.test(fusenFlags);
+  function jaTime(hm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(hm || '');
+    if (!m) return t('午前◯時◯分', '◯点◯分');
+    var h = +m[1], ap = h < 12 ? t('午前', '上午') : t('午後', '下午'), h12 = h % 12 === 0 ? 12 : h % 12;
+    return ap + h12 + t('時', '点') + (m[2] === '00' && lang === 'zh' ? '' : m[2] + '分');
+  }
+  function renderFusen() {
+    var box = $('.js-fusen'); if (!box) return;
+    var f = ev.fusen || {}, notes = [];
+    var start = t('挙式開始　', '仪式开始　') + jaTime(ev.ceremonyTime);
+    if (/k/.test(fusenFlags)) notes.push(t(
+      '誠に恐縮でございますが\n結婚式にもご列席いただきたく\n当日 ' + (f.kinPlace || '親族控室') + 'に\n' + jaTime(f.kinTime) + '迄に お越しくださいますよう\nお願い申し上げます\n\n' + start,
+      '想请您也一起参加结婚仪式，\n当天请在 ' + jaTime(f.kinTime) + ' 之前到 ' + (f.kinPlace || '亲属休息室') + '。\n\n' + start));
+    else if (/c/.test(fusenFlags)) notes.push(t(
+      '誠に恐縮でございますが\n結婚式にもご列席いただきたく\n当日 ' + (f.ceremonyPlace || 'チャペル前') + 'に\n' + jaTime(f.ceremonyTime) + '迄に お越しくださいますよう\nお願い申し上げます\n\n' + start,
+      '想请您也一起参加结婚仪式，\n当天请在 ' + jaTime(f.ceremonyTime) + ' 之前到 ' + (f.ceremonyPlace || '教堂前') + '。\n\n' + start));
+    if (/u/.test(fusenFlags)) notes.push(t(
+      '誠に恐れ入りますが\n受付係をお願いいたしたく\n当日 ' + jaTime(f.uketsukeTime) + '迄に\nお越しくださいますよう\nお願い申し上げます',
+      '想麻烦您当天帮忙做接待（受付），\n请在 ' + jaTime(f.uketsukeTime) + ' 之前到场，拜托了。'));
+    if (/s/.test(fusenFlags)) notes.push(t(
+      '誠に恐れいりますが\n当日 一言 お言葉を賜りますよう\nお願い申し上げます',
+      '想请您当天为我们说几句话，拜托了。'));
+    if (/t/.test(fusenFlags)) notes.push(t(
+      '誠に恐れいりますが\n当日 乾杯のご発声を賜りたく\nお願い申し上げます',
+      '想请您当天为我们领祝酒，拜托了。'));
+    box.innerHTML = ''; box.hidden = !notes.length;
+    notes.forEach(function (n, i) {
+      var d = document.createElement('div'); d.className = 'fusen__note';
+      if (i === 0) { var h = document.createElement('p'); h.className = 'fusen__title'; h.textContent = t('追伸', '另外'); d.appendChild(h); }
+      var b = document.createElement('p'); b.className = 'fusen__text'; b.textContent = n; d.appendChild(b);
+      box.appendChild(d);
+    });
+  }
+
   /* ---------- 把配置填进页面 ---------- */
   function text(sel, value) { $$(sel).forEach(function (el) { el.textContent = value; }); }
   function show(el, on) { if (el) el.hidden = !on; }
@@ -105,11 +142,15 @@
       if (lm) el.textContent = t(lm[1] + '年' + (+lm[2]) + '月吉日', lm[1] + '年' + (+lm[2]) + '月');
     });
 
+    // 季节问候
+    $$('.js-season').forEach(function (el) { el.textContent = ev.seasonGreeting || ''; el.hidden = !ev.seasonGreeting; });
+
     // 时间
     text('.js-info-date', longDate(ev.date));
+    renderFusen();
     var rows = [
       [t('受付', '签到'), ev.receptionTime],
-      [t('挙式', '仪式'), ev.ceremonyTime, ev.ceremonyPlace],
+      [t('挙式', '仪式'), showCeremony ? ev.ceremonyTime : '', ev.ceremonyPlace],
       [t('披露宴', '婚宴'), ev.partyTime, ev.partyPlace],
     ];
     if (rows.some(function (r) { return r[1]; }) && ev.endTime) rows.push([t('お開き（予定）', '预计结束'), ev.endTime]);

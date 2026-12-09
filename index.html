@@ -93,18 +93,18 @@
   <p class="message__guest js-guest-line" hidden><span class="js-guest-name"></span><span class="t-ja"> 様</span><span class="t-zh"> ：</span></p>
   <div class="message__body">
     <div class="t-ja">
-      <p class="message__open">謹啓</p>
-      <p>皆様におかれましては<br>ご清祥のこととお慶び申し上げます</p>
-      <p>このたび 私たちは<br>結婚式を挙げることとなりました</p>
-      <p>つきましては<br>日頃よりお世話になっている皆様に<br>感謝の気持ちをお伝えしたく<br>ささやかではございますが<br>小宴を催したいと存じます</p>
-      <p>ご多用のところ 誠に恐縮ではございますが<br>ぜひご出席くださいますよう<br>謹んでご案内申し上げます</p>
-      <p class="message__close">謹白</p>
+      <p class="message__season js-season" hidden></p>
+      <p>皆様には おすこやかにお過ごしのことと<br>お慶び申し上げます</p>
+      <p>さて このたび<br>私たちは 結婚式を挙げることになりました</p>
+      <p>日頃のご厚誼を感謝するとともに<br>末永いおつきあいをお願いしたく<br>ささやかながら<br>披露の小宴を催したいと存じます</p>
+      <p>ご多用中 誠に恐縮ではございますが<br>ご出席くださいますよう<br>ご案内申し上げます</p>
     </div>
     <div class="t-zh">
       <p>各位亲友：</p>
+      <p>愿大家一切安好。</p>
       <p>我们决定举行婚礼了。</p>
-      <p>一直以来承蒙大家的关照，<br>想借这个机会当面说一声谢谢，<br>特备薄宴，略表心意。</p>
-      <p>百忙之中多有打扰，<br>诚挚邀请您拨冗出席。</p>
+      <p>感谢大家一直以来的关照，<br>也希望今后能长久往来，<br>特备薄宴，略表心意。</p>
+      <p>百忙之中多有打扰，<br>诚挚邀请您出席。</p>
     </div>
     <p class="message__date js-letter-date"></p>
     <p class="message__sign">
@@ -126,6 +126,8 @@
     <h3 class="info__label"><span class="info__label-en">Date</span><span class="t-ja">日時</span><span class="t-zh">时间</span></h3>
     <p class="info__date js-info-date"></p>
     <dl class="info__times js-info-times"></dl>
+    <!-- 付箋：専用リンクで指定されたゲストにだけ表示する追伸 -->
+    <div class="fusen js-fusen" hidden></div>
     <div class="info__actions js-cal-actions" hidden>
       <a class="btn btn--line js-cal-google" target="_blank" rel="noopener">
         <span class="t-ja">Google カレンダーに追加</span><span class="t-zh">加到谷歌日历</span>
@@ -443,7 +445,7 @@
           <span class="form__opt"><span class="t-ja">任意</span><span class="t-zh">选填</span></span>
         </label>
         <p class="form__hint">
-          <span class="t-ja">お連れ様の分もあわせてご記入ください</span>
+          <span class="t-ja">食物アレルギーなどございましたら お書き添えください<br>お連れ様の分もあわせてお願いいたします</span>
           <span class="t-zh">同行的人如果有，也请一并写上</span>
         </p>
         <textarea class="form__input form__input--area" id="f-allergy" name="allergy" rows="2"

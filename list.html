@@ -55,8 +55,9 @@
   </div>
 
   <h2>给每位客人生成专属链接</h2>
-  <p class="sub">每行写一位客人：<b>姓 名</b>（中间空一格），后面可以加「,新郎」或「,新娘」表示是哪一方的客人。客人点开专属链接会看到「◯◯ 様」，名字已经填好，只要选出席或缺席。</p>
-  <textarea id="names" placeholder="山田 太郎,新郎&#10;佐藤 花子,新娘"></textarea>
+  <p class="sub">每行写一位客人：<b>姓 名</b>（中间空一格），后面用逗号加上是哪一方的客人（新郎 / 新娘）。客人点开专属链接会看到「◯◯ 様」，名字已经填好，只要选出席或缺席。</p>
+  <p class="sub">还可以再加「付箋」，这位客人打开时会多看到一段只给他的话（和酒店纸质请柬里夹的小卡片一样）：<b>亲属</b>（请到亲属休息室集合）、<b>观礼</b>（请到教堂前参加仪式）、<b>接待</b>（请帮忙做受付）、<b>致辞</b>（请讲几句话）、<b>祝酒</b>（请领祝酒）。例：<code>山田 太郎,新郎,观礼,致辞</code></p>
+  <textarea id="names" placeholder="山田 太郎,新郎,观礼,致辞&#10;佐藤 花子,新娘&#10;李 明,新娘,亲属"></textarea>
   <div class="bar"><button class="primary" id="make">生成链接</button><button id="copyall" hidden>全部复制</button></div>
   <div class="links" id="links"></div>
 </main>
@@ -181,11 +182,19 @@
       var parts = line.split(/[,，、\t]/);
       var nm = parts[0].trim().split(/[\s　]+/);
       var sei = nm[0] || '', mei = nm.slice(1).join(' ');
-      var s = /娘|婦|bride/i.test(parts[1] || '') ? 'bride' : /郎|groom/i.test(parts[1] || '') ? 'groom' : '';
-      var url = base + '?sei=' + encodeURIComponent(sei) + (mei ? '&mei=' + encodeURIComponent(mei) : '') + (s ? '&side=' + s : '');
+      var sideTxt = parts.slice(1).join(' ');
+      var s = /新娘|新婦|bride/i.test(sideTxt) ? 'bride' : /新郎|groom/i.test(sideTxt) ? 'groom' : '';
+      var rest = parts.slice(1).join(' '), f = '';
+      if (/親族|亲属|亲戚|家属/.test(rest)) f += 'k';
+      if (/挙式|仪式|观礼|列席/.test(rest)) f += 'c';
+      if (/受付|接待|签到/.test(rest)) f += 'u';
+      if (/スピーチ|お言葉|致辞|祝辞|讲话/.test(rest)) f += 's';
+      if (/乾杯|祝酒|干杯/.test(rest)) f += 't';
+      var url = base + '?sei=' + encodeURIComponent(sei) + (mei ? '&mei=' + encodeURIComponent(mei) : '') + (s ? '&side=' + s : '') + (f ? '&f=' + f : '');
       made.push(parts[0].trim() + '\n' + url);
       var d = document.createElement('div'), b = document.createElement('b'), a = document.createElement('a');
-      b.textContent = parts[0].trim() + (s ? '（' + (s === 'bride' ? '新娘方' : '新郎方') + '）' : '');
+      var FN = { k: '亲属', c: '观礼', u: '接待', s: '致辞', t: '祝酒' };
+      b.textContent = parts[0].trim() + (s ? '（' + (s === 'bride' ? '新娘方' : '新郎方') + '）' : '') + (f ? '　付箋：' + f.split('').map(function (x) { return FN[x]; }).join('、') : '');
       a.href = url; a.textContent = url; a.target = '_blank';
       d.appendChild(b); d.appendChild(a); $('links').appendChild(d);
     });
