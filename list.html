@@ -27,6 +27,22 @@
   th { background: #fafafa; white-space: nowrap; font-weight: 600; }
   td.nowrap { white-space: nowrap; }
   tr.old td { color: #aaa; text-decoration: line-through; }
+  td.wide { min-width: 180px; }
+  /* 手机上：一位客人一张卡片，不用左右滑 */
+  @media (max-width: 720px) {
+    .scroll { background: transparent; border: 0; overflow: visible; }
+    table, tbody, tr, td { display: block; width: auto; }
+    tr.head { display: none; }
+    tr { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+    td { display: flex; gap: 10px; padding: 3px 0; border: 0; white-space: pre-line; min-width: 0 !important; }
+    td.nowrap { white-space: pre-line; }
+    td::before { content: attr(data-label); flex: 0 0 5.2em; color: #888; font-size: 13px; }
+    td.empty { display: none; }
+    td.name { font-size: 17px; font-weight: 600; order: -2; }
+    td.name::before { content: none; }
+    td.att { order: -1; }
+    tr { display: flex; flex-direction: column; }
+  }
   .tag { display: inline-block; padding: 0 8px; border-radius: 3px; font-size: 13px; }
   .tag.yes { background: #e5f3e6; color: #1d6b2a; }
   .tag.no { background: #eee; color: #555; }
@@ -123,7 +139,7 @@
     });
     var t = $('table'); t.innerHTML = '';
     var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '过敏/忌口', '留言', '邮箱'];
-    var tr = document.createElement('tr');
+    var tr = document.createElement('tr'); tr.className = 'head';
     head.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
     t.appendChild(tr);
     rows.slice().reverse().forEach(function (r) {
@@ -133,7 +149,8 @@
         var td = document.createElement('td');
         if (i === 1) { var s = document.createElement('span'); s.className = 'tag ' + (r.attendance === 'attend' ? 'yes' : 'no'); s.textContent = c; td.appendChild(s); }
         else td.textContent = c;
-        if (i < 5) td.className = 'nowrap';
+        td.className = (i < 5 ? 'nowrap' : 'wide') + (i === 3 ? ' name' : '') + (i === 1 ? ' att' : '') + (c ? '' : ' empty');
+        td.setAttribute('data-label', head[i]);
         tr.appendChild(td);
       });
       t.appendChild(tr);
