@@ -26,32 +26,35 @@
   <button type="button" class="lang__btn js-lang" data-set-lang="zh" aria-pressed="false">中文</button>
 </nav>
 
-<!-- 開封画面：タップで本文へ（音楽あり / なし を選べる） -->
+<!-- 開封画面：ボタンひとつで本文へ。音楽はその下のスイッチで選べる -->
 <div class="intro js-intro" role="dialog" aria-modal="true" aria-label="Wedding Invitation">
   <div class="intro__inner">
-    <p class="intro__label">Wedding Invitation</p>
-    <div class="intro__portrait">
-      <img src="img/mobile/closeup-terrace.jpg" width="1800" height="1800" alt="" fetchpriority="high">
+    <div class="intro__cover">
+      <img src="img/mobile/lawn-walk.jpg" width="2400" height="1641" alt="" fetchpriority="high">
     </div>
+    <p class="intro__label">Wedding Invitation</p>
     <p class="intro__guest js-guest-line" hidden><span class="js-guest-name"></span><span class="intro__sama"><span class="t-ja"> 様</span><span class="t-zh"> 敬启</span></span></p>
     <p class="intro__names"><span class="js-groom-first">Zhihao</span><span class="intro__amp">&amp;</span><span class="js-bride-first">Jingyi</span></p>
     <p class="intro__date js-hero-date"></p>
+    <p class="intro__place js-hero-place"></p>
     <div class="intro__actions">
-      <button type="button" class="btn btn--primary intro__open js-open" data-music="off">
-        <span class="t-ja">音楽なしでひらく</span><span class="t-zh">打开请柬（不播放音乐）</span>
+      <button type="button" class="btn btn--primary intro__open js-open">
+        <span class="t-ja">招待状をひらく</span><span class="t-zh">打开请柬</span>
       </button>
-      <button type="button" class="btn btn--ghost intro__open js-open" data-music="on">
-        <span class="t-ja">♪ 音楽つきでひらく</span><span class="t-zh">♪ 打开请柬（播放音乐）</span>
-      </button>
+      <label class="intro__music js-open-music-wrap">
+        <input type="checkbox" class="js-open-music" checked>
+        <span class="intro__music-box" aria-hidden="true"></span>
+        <span class="intro__music-text"><span class="t-ja">♪ 音楽を流す</span><span class="t-zh">♪ 播放音乐</span></span>
+      </label>
     </div>
   </div>
 </div>
 
-<!-- 音楽のオン・オフ -->
+<!-- 音楽のオン・オフ（押すとどうなるかを文字で表示） -->
 <button type="button" class="music js-music" aria-pressed="false" hidden>
   <span class="music__icon" aria-hidden="true">♪</span>
-  <span class="music__label"><span class="music__on">ON</span><span class="music__off">OFF</span></span>
-  <span class="visually-hidden"><span class="t-ja">音楽の再生・停止</span><span class="t-zh">播放或停止音乐</span></span>
+  <span class="music__on"><span class="t-ja">音楽を止める</span><span class="t-zh">停止音乐</span></span>
+  <span class="music__off"><span class="t-ja">音楽を流す</span><span class="t-zh">播放音乐</span></span>
 </button>
 <audio class="js-audio" src="audio/bgm.mp3" loop preload="none"></audio>
 
@@ -65,11 +68,11 @@
 
 <!-- 1. ファーストビュー -->
 <header class="hero" id="top">
-  <div class="hero__photo">
-    <img src="img/mobile/lawn-walk.jpg" alt="" width="2400" height="1641">
+  <p class="hero__label">Wedding Invitation</p>
+  <div class="hero__portrait intro__portrait">
+    <img src="img/mobile/closeup-terrace.jpg" width="1800" height="1800" alt="">
   </div>
   <div class="hero__text">
-    <p class="hero__label">Wedding Invitation</p>
     <h1 class="hero__names">
       <span class="hero__name js-groom-first">Zhihao</span>
       <span class="hero__amp">&amp;</span>
@@ -78,9 +81,6 @@
     <p class="hero__date js-hero-date"></p>
     <p class="hero__place js-hero-place"></p>
   </div>
-  <a class="hero__rsvp" href="#rsvp">
-    <span class="t-ja">ご出欠のご連絡はこちら</span><span class="t-zh">直接去填出席回执</span>
-  </a>
   <a class="hero__scroll" href="#message" aria-label="Scroll">Scroll</a>
 </header>
 
@@ -140,6 +140,134 @@
     <h3 class="info__label"><span class="info__label-en">Venue</span><span class="t-ja">会場</span><span class="t-zh">地点</span></h3>
     <p class="info__venue-name js-venue-name"></p>
     <p class="info__venue-addr js-venue-addr"></p>
+    <div class="info__actions">
+      <a class="btn btn--line" href="#access">
+        <span class="t-ja">地図・アクセスを見る</span><span class="t-zh">看地图和交通</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 会費・ご祝儀について（config.js の giftStyle で切替。未設定なら非表示） -->
+  <div class="info__block info__block--gift js-gift" hidden>
+    <h3 class="info__label"><span class="info__label-en">Gift</span><span class="js-gift-title"></span></h3>
+    <p class="info__gift-text js-gift-text"></p>
+  </div>
+
+  <ul class="info__notes js-notes" hidden></ul>
+</section>
+
+<!-- 7. ご出欠 -->
+<section class="section rsvp js-reveal" id="rsvp">
+  <header class="section__head">
+    <p class="section__en">RSVP</p>
+    <h2 class="section__title"><span class="t-ja">ご出欠のご連絡</span><span class="t-zh">出席回执</span></h2>
+  </header>
+
+  <div class="rsvp__lead">
+    <p>
+      <span class="t-ja">お手数ではございますが<br><strong class="js-deadline-ja"></strong>ご出欠をお知らせくださいますよう<br>お願い申し上げます</span>
+      <span class="t-zh">麻烦您<strong class="js-deadline-zh"></strong>告诉我们是否出席，谢谢。</span>
+    </p>
+    <p class="rsvp__soft">
+      <span class="t-ja">ご都合がつかない場合も<br>どうぞお気兼ねなくお知らせください</span>
+      <span class="t-zh">如果时间不方便，也请不用有任何顾虑，直接告诉我们就好。</span>
+    </p>
+  </div>
+
+  <p class="rsvp__status js-rsvp-status" hidden>
+    <span class="rsvp__status-mark" aria-hidden="true">✓</span>
+    <span class="js-rsvp-status-text"></span>
+  </p>
+  <div class="rsvp__cta">
+    <button type="button" class="btn btn--primary rsvp__open js-open-rsvp">
+      <span class="when-unanswered"><span class="t-ja">ご出欠を回答する</span><span class="t-zh">填写出席回执</span></span>
+      <span class="when-answered"><span class="t-ja">回答を変更する</span><span class="t-zh">修改我的回复</span></span>
+    </button>
+    <p class="rsvp__hint">
+      <span class="t-ja">1分ほどでご回答いただけます</span><span class="t-zh">大约 1 分钟就能填完</span>
+    </p>
+  </div>
+</section>
+
+<!-- 3. 新郎新婦 -->
+<section class="section profile js-reveal" id="profile">
+  <header class="section__head">
+    <p class="section__en">Bride &amp; Groom</p>
+    <h2 class="section__title"><span class="t-ja">新郎新婦</span><span class="t-zh">新郎新娘</span></h2>
+  </header>
+  <div class="profile__list">
+    <article class="profile__item profile__item--groom">
+      <div class="profile__photo"><img src="img/mobile/groom-portrait.jpg" alt="" width="572" height="572" loading="lazy"></div>
+      <p class="profile__role">Groom<span class="profile__role-ja"><span class="t-ja">新郎</span><span class="t-zh">新郎</span></span></p>
+      <h3 class="profile__name js-groom-kanji">張 志豪</h3>
+      <p class="profile__kana js-groom-kana"></p>
+      <p class="profile__roman js-groom-roman">Zhang Zhihao</p>
+      <p class="profile__intro js-groom-intro" hidden></p>
+    </article>
+    <article class="profile__item profile__item--bride">
+      <div class="profile__photo"><img src="img/mobile/bride-portrait.jpg" alt="" width="1264" height="1264" loading="lazy"></div>
+      <p class="profile__role">Bride<span class="profile__role-ja"><span class="t-ja">新婦</span><span class="t-zh">新娘</span></span></p>
+      <h3 class="profile__name js-bride-kanji">李 競芸</h3>
+      <p class="profile__kana js-bride-kana"></p>
+      <p class="profile__roman js-bride-roman">Li Jingyi</p>
+      <p class="profile__intro js-bride-intro" hidden></p>
+    </article>
+  </div>
+</section>
+
+<!-- 4. ギャラリー -->
+<section class="section gallery js-reveal" id="gallery">
+  <header class="section__head">
+    <p class="section__en">Gallery</p>
+    <h2 class="section__title"><span class="t-ja">ふたりの写真</span><span class="t-zh">我们的照片</span></h2>
+  </header>
+  <p class="gallery__lead">
+    <span class="t-ja">ふたりで歩いてきた季節に<br>大切な一日が加わります</span>
+    <span class="t-zh">在我们一起走过的四季里<br>又多了一个重要的日子</span>
+  </p>
+  <div class="gallery__grid">
+    <figure class="gallery__item"><img src="img/mobile/lawn-heart.jpg" alt="" width="1493" height="2000" loading="lazy"></figure>
+    <figure class="gallery__item"><img src="img/mobile/bride-lawn.jpg" alt="" width="1500" height="2000" loading="lazy"></figure>
+    <figure class="gallery__item gallery__item--wide"><img src="img/mobile/seaside-fireworks.jpg" alt="" width="2400" height="1525" loading="lazy"></figure>
+    <figure class="gallery__item"><img src="img/mobile/studio-gray.jpg" alt="" width="1448" height="1800" loading="lazy"></figure>
+    <figure class="gallery__item"><img src="img/mobile/church.jpg" alt="" width="1554" height="2000" loading="lazy"></figure>
+    <figure class="gallery__item"><img src="img/mobile/closeup-terrace.jpg" alt="" width="1800" height="1800" loading="lazy"></figure>
+    <figure class="gallery__item"><img src="img/mobile/chinese-red.jpg" alt="" width="1335" height="2000" loading="lazy"></figure>
+  </div>
+  <p class="gallery__tail">
+    <span class="t-ja">「私」が「私たち」になる日</span>
+    <span class="t-zh">把“我”变成“我们”的这一天</span>
+  </p>
+</section>
+
+<!-- 5. カウントダウン（日程が未入力のあいだは自動で非表示） -->
+<section class="section countdown js-reveal js-countdown" id="countdown" hidden>
+  <header class="section__head">
+    <p class="section__en">Countdown</p>
+    <h2 class="section__title"><span class="t-ja">結婚式まで</span><span class="t-zh">距离婚礼还有</span></h2>
+  </header>
+  <div class="countdown__grid">
+    <div class="countdown__cell"><span class="countdown__num js-cd-d">0</span><span class="countdown__unit">Days</span></div>
+    <div class="countdown__cell"><span class="countdown__num js-cd-h">0</span><span class="countdown__unit">Hours</span></div>
+    <div class="countdown__cell"><span class="countdown__num js-cd-m">0</span><span class="countdown__unit">Minutes</span></div>
+    <div class="countdown__cell"><span class="countdown__num js-cd-s">0</span><span class="countdown__unit">Seconds</span></div>
+  </div>
+  <p class="countdown__done js-cd-done" hidden>
+    <span class="t-ja">本日はありがとうございます</span>
+    <span class="t-zh">感谢您今天的到来</span>
+  </p>
+</section>
+
+<!-- 8. アクセス（地図はページのいちばん下に） -->
+<section class="section info access js-reveal" id="access">
+  <header class="section__head">
+    <p class="section__en">Access</p>
+    <h2 class="section__title"><span class="t-ja">会場・アクセス</span><span class="t-zh">会场与交通</span></h2>
+  </header>
+  <div class="info__block info__block--venue">
+    <h3 class="info__label"><span class="info__label-en">Venue</span><span class="t-ja">会場</span><span class="t-zh">地点</span></h3>
+    <p class="info__venue-name js-venue-name"></p>
+    <p class="info__venue-addr js-venue-addr"></p>
     <p class="info__venue-tel js-venue-tel"></p>
     <p class="info__venue-access js-venue-access"></p>
     <div class="info__map js-map" hidden></div>
@@ -170,33 +298,34 @@
     </figure>
   </div>
 
-  <!-- 会費・ご祝儀について（config.js の giftStyle で切替。未設定なら非表示） -->
-  <div class="info__block info__block--gift js-gift" hidden>
-    <h3 class="info__label"><span class="info__label-en">Gift</span><span class="js-gift-title"></span></h3>
-    <p class="info__gift-text js-gift-text"></p>
-  </div>
-
-  <ul class="info__notes js-notes" hidden></ul>
 </section>
 
-<!-- 7. ご出欠 -->
-<section class="section rsvp js-reveal" id="rsvp">
-  <header class="section__head">
-    <p class="section__en">RSVP</p>
-    <h2 class="section__title"><span class="t-ja">ご出欠のご連絡</span><span class="t-zh">出席回执</span></h2>
-  </header>
+</main>
 
-  <div class="rsvp__lead">
-    <p>
-      <span class="t-ja">お手数ではございますが<br><strong class="js-deadline-ja"></strong>ご出欠をお知らせくださいますよう<br>お願い申し上げます</span>
-      <span class="t-zh">麻烦您<strong class="js-deadline-zh"></strong>告诉我们是否出席，谢谢。</span>
-    </p>
-    <p class="rsvp__soft">
-      <span class="t-ja">ご都合がつかない場合も<br>どうぞお気兼ねなくお知らせください</span>
-      <span class="t-zh">如果时间不方便，也请不用有任何顾虑，直接告诉我们就好。</span>
-    </p>
+<footer class="footer">
+  <p class="footer__thanks">Thank you</p>
+  <p class="footer__text">
+    <span class="t-ja">皆様にお会いできますことを<br>心より楽しみにしております</span>
+    <span class="t-zh">期待与大家见面</span>
+  </p>
+  <p class="footer__names"><span class="js-groom-first">Zhihao</span> &amp; <span class="js-bride-first">Jingyi</span></p>
+  <p class="footer__credit">Music: 甘茶の音楽工房</p>
+</footer>
+
+<!-- ご出欠の回答画面（ボタンを押したときだけ開く） -->
+<div class="sheet js-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-step="1" hidden>
+  <div class="sheet__bar">
+    <p class="sheet__title" id="sheet-title"><span class="t-ja">ご出欠のご連絡</span><span class="t-zh">出席回执</span></p>
+    <button type="button" class="sheet__close js-sheet-close">
+      <span class="t-ja">閉じる</span><span class="t-zh">关闭</span><span aria-hidden="true"> ×</span>
+    </button>
   </div>
-
+  <ol class="steps" aria-hidden="true">
+    <li class="steps__item" data-n="1"><span class="steps__num">1</span><span class="t-ja">入力</span><span class="t-zh">填写</span></li>
+    <li class="steps__item" data-n="2"><span class="steps__num">2</span><span class="t-ja">確認</span><span class="t-zh">确认</span></li>
+    <li class="steps__item" data-n="3"><span class="steps__num">3</span><span class="t-ja">完了</span><span class="t-zh">完成</span></li>
+  </ol>
+  <div class="sheet__body rsvp js-sheet-body">
   <!-- 入力 -->
   <form class="form js-form" novalidate autocomplete="on">
     <!-- 迷惑送信よけ（人には見えない欄） -->
@@ -383,92 +512,31 @@
       <span class="t-ja">ご回答内容に変更がある場合は<br>お手数ですが あらためてこちらからお送りください</span>
       <span class="t-zh">如果之后情况有变化，直接在这里重新填一次就可以。</span>
     </p>
-    <button type="button" class="btn btn--ghost js-again">
-      <span class="t-ja">回答を送りなおす</span><span class="t-zh">重新填写</span>
-    </button>
+    <div class="done__actions">
+      <button type="button" class="btn btn--primary js-sheet-close">
+        <span class="t-ja">招待状をつづけて見る</span><span class="t-zh">继续看请柬</span>
+      </button>
+      <button type="button" class="btn btn--ghost js-again">
+        <span class="t-ja">回答を送りなおす</span><span class="t-zh">重新填写</span>
+      </button>
+    </div>
   </div>
-</section>
-
-<!-- 3. 新郎新婦 -->
-<section class="section profile js-reveal" id="profile">
-  <header class="section__head">
-    <p class="section__en">Bride &amp; Groom</p>
-    <h2 class="section__title"><span class="t-ja">新郎新婦</span><span class="t-zh">新郎新娘</span></h2>
-  </header>
-  <div class="profile__list">
-    <article class="profile__item profile__item--groom">
-      <div class="profile__photo"><img src="img/mobile/groom-portrait.jpg" alt="" width="572" height="572" loading="lazy"></div>
-      <p class="profile__role">Groom<span class="profile__role-ja"><span class="t-ja">新郎</span><span class="t-zh">新郎</span></span></p>
-      <h3 class="profile__name js-groom-kanji">張 志豪</h3>
-      <p class="profile__kana js-groom-kana"></p>
-      <p class="profile__roman js-groom-roman">Zhang Zhihao</p>
-      <p class="profile__intro js-groom-intro" hidden></p>
-    </article>
-    <article class="profile__item profile__item--bride">
-      <div class="profile__photo"><img src="img/mobile/bride-portrait.jpg" alt="" width="1264" height="1264" loading="lazy"></div>
-      <p class="profile__role">Bride<span class="profile__role-ja"><span class="t-ja">新婦</span><span class="t-zh">新娘</span></span></p>
-      <h3 class="profile__name js-bride-kanji">李 競芸</h3>
-      <p class="profile__kana js-bride-kana"></p>
-      <p class="profile__roman js-bride-roman">Li Jingyi</p>
-      <p class="profile__intro js-bride-intro" hidden></p>
-    </article>
   </div>
-</section>
+</div>
 
-<!-- 4. ギャラリー -->
-<section class="section gallery js-reveal" id="gallery">
-  <header class="section__head">
-    <p class="section__en">Gallery</p>
-    <h2 class="section__title"><span class="t-ja">ふたりの写真</span><span class="t-zh">我们的照片</span></h2>
-  </header>
-  <p class="gallery__lead">
-    <span class="t-ja">ふたりで歩いてきた季節に<br>大切な一日が加わります</span>
-    <span class="t-zh">在我们一起走过的四季里<br>又多了一个重要的日子</span>
-  </p>
-  <div class="gallery__grid">
-    <figure class="gallery__item"><img src="img/mobile/lawn-heart.jpg" alt="" width="1493" height="2000" loading="lazy"></figure>
-    <figure class="gallery__item"><img src="img/mobile/bride-lawn.jpg" alt="" width="1500" height="2000" loading="lazy"></figure>
-    <figure class="gallery__item gallery__item--wide"><img src="img/mobile/seaside-fireworks.jpg" alt="" width="2400" height="1525" loading="lazy"></figure>
-    <figure class="gallery__item"><img src="img/mobile/studio-gray.jpg" alt="" width="1448" height="1800" loading="lazy"></figure>
-    <figure class="gallery__item"><img src="img/mobile/church.jpg" alt="" width="1554" height="2000" loading="lazy"></figure>
-    <figure class="gallery__item"><img src="img/mobile/closeup-terrace.jpg" alt="" width="1800" height="1800" loading="lazy"></figure>
-    <figure class="gallery__item"><img src="img/mobile/chinese-red.jpg" alt="" width="1335" height="2000" loading="lazy"></figure>
-  </div>
-  <p class="gallery__tail">
-    <span class="t-ja">「私」が「私たち」になる日</span>
-    <span class="t-zh">把“我”变成“我们”的这一天</span>
-  </p>
-</section>
-
-<!-- 5. カウントダウン（日程が未入力のあいだは自動で非表示） -->
-<section class="section countdown js-reveal js-countdown" id="countdown" hidden>
-  <header class="section__head">
-    <p class="section__en">Countdown</p>
-    <h2 class="section__title"><span class="t-ja">結婚式まで</span><span class="t-zh">距离婚礼还有</span></h2>
-  </header>
-  <div class="countdown__grid">
-    <div class="countdown__cell"><span class="countdown__num js-cd-d">0</span><span class="countdown__unit">Days</span></div>
-    <div class="countdown__cell"><span class="countdown__num js-cd-h">0</span><span class="countdown__unit">Hours</span></div>
-    <div class="countdown__cell"><span class="countdown__num js-cd-m">0</span><span class="countdown__unit">Minutes</span></div>
-    <div class="countdown__cell"><span class="countdown__num js-cd-s">0</span><span class="countdown__unit">Seconds</span></div>
-  </div>
-  <p class="countdown__done js-cd-done" hidden>
-    <span class="t-ja">本日はありがとうございます</span>
-    <span class="t-zh">感谢您今天的到来</span>
-  </p>
-</section>
-
-</main>
-
-<footer class="footer">
-  <p class="footer__thanks">Thank you</p>
-  <p class="footer__text">
-    <span class="t-ja">皆様にお会いできますことを<br>心より楽しみにしております</span>
-    <span class="t-zh">期待与大家见面</span>
-  </p>
-  <p class="footer__names"><span class="js-groom-first">Zhihao</span> &amp; <span class="js-bride-first">Jingyi</span></p>
-  <p class="footer__credit">Music: 甘茶の音楽工房</p>
-</footer>
+<!-- いつでも押せる下のボタン：日時／地図／出欠 -->
+<nav class="dock js-dock" hidden>
+  <a class="dock__item" href="#information">
+    <span class="t-ja">日時</span><span class="t-zh">时间</span>
+  </a>
+  <a class="dock__item" href="#access">
+    <span class="t-ja">地図・アクセス</span><span class="t-zh">地图交通</span>
+  </a>
+  <button type="button" class="dock__item dock__item--main js-open-rsvp">
+    <span class="when-unanswered"><span class="t-ja">出欠を回答する</span><span class="t-zh">填写回执</span></span>
+    <span class="when-answered"><span class="t-ja">✓ 回答済み</span><span class="t-zh">✓ 已回复</span></span>
+  </button>
+</nav>
 
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>

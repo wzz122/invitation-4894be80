@@ -356,3 +356,118 @@ html:not(.js) .intro { display: none; }
 /* —— 后补：回执移到前面以后，完成画面不再是页面最后一段，去掉为收尾预留的空白 —— */
 .done { min-height: 0; padding-block: 34px 12px; }
 body:has(.js-done:not([hidden])) .footer::before { display: block; }
+
+/* ============ 2026-12-09 改结构：封面单按钮、回执点开才出现、底部固定按钮 ============ */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.section { scroll-margin-top: 6px; }
+
+/* 封面：草坪合影 + 一个按钮 + 音乐开关 */
+.intro__inner { padding-top: calc(52px + env(safe-area-inset-top, 0px)); }
+.intro__cover {
+  width: calc(100% + (var(--gutter) - 12px) * 2);
+  margin: 0 calc(12px - var(--gutter)) 24px;
+  aspect-ratio: 1 / 1.02;
+  max-height: 50svh;
+  overflow: hidden;
+}
+.intro__cover img { width: 100%; height: 100%; object-fit: cover; object-position: 37% 50%; }
+.intro__place { margin-top: 4px; font-size: 15px; }
+.intro__actions { gap: 6px; margin-top: 22px; }
+.intro__open { min-height: 54px; font-size: 17px; letter-spacing: .1em; }
+.intro__music {
+  position: relative; justify-self: center;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 8px; cursor: pointer;
+  font: 14px/1.4 var(--sans); color: var(--soft);
+}
+.intro__music input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.intro__music-box { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--green); background: var(--sheet); }
+.intro__music input:checked + .intro__music-box { background: var(--green); }
+.intro__music input:checked + .intro__music-box::after {
+  content: ""; width: 10px; height: 5px; border: solid #fff; border-width: 0 0 1.5px 1.5px; transform: translateY(-1.5px) rotate(-45deg);
+}
+.intro__music input:focus-visible + .intro__music-box { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+/* 音乐按钮：写明按了会怎样，滚动时也一直在左上角 */
+.music {
+  position: fixed; z-index: 3;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: max(10px, calc(50% - var(--width) / 2 + 10px));
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 0 11px 0 9px;
+  border: 1px solid var(--rule); background: rgba(255, 254, 250, .94);
+  font: 12px/1 var(--sans); color: var(--green); letter-spacing: .04em;
+}
+.music[aria-pressed="true"] { text-decoration: none; }
+.music__icon { font: 16px/1 var(--roman); }
+
+/* 首屏（打开以后）：拱形相框 */
+.hero { padding-top: 6px; }
+.hero__portrait { margin: 22px auto 18px; }
+.hero__text { padding-top: 0; }
+.hero__names { margin-top: 0; }
+
+/* 页面里的回执：说明 + 一个大按钮 */
+.rsvp__cta { display: grid; justify-items: center; gap: 10px; }
+.rsvp__open { width: min(100%, 330px); min-height: 58px; font: 500 17px/1.4 var(--mincho); letter-spacing: .1em; }
+.rsvp__open::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+html.is-answered .rsvp__open { background: transparent; color: var(--green); border-color: #a7aa9c; min-height: 48px; font-size: 15px; }
+.rsvp__hint { font: 13px/1.6 var(--sans); color: var(--soft); }
+html.is-answered .rsvp__hint { display: none; }
+.rsvp__status {
+  display: flex; align-items: baseline; justify-content: center; gap: 9px;
+  margin: 0 auto 20px; padding: 13px 14px; background: var(--tint);
+  font-size: 14px; line-height: 1.7; color: var(--ink); text-align: left;
+}
+.rsvp__status-mark { color: var(--green); font: 600 15px var(--sans); }
+
+/* 回执画面（点按钮才打开）：标题栏 + 三步进度 + 表单 */
+.sheet {
+  position: fixed; z-index: 8; inset: 0; margin-inline: auto; width: min(100%, var(--width));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--paper); animation: sheet-in .26s ease;
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.sheet__bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: calc(54px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.sheet__title { font-size: 17px; color: var(--green); letter-spacing: .06em; }
+.sheet__close { min-height: 44px; padding: 0 0 0 14px; border: 0; background: transparent; font: 13px/1 var(--sans); color: var(--soft); }
+.steps { display: flex; justify-content: center; list-style: none; margin: 0; padding: 18px var(--gutter) 2px; font: 12px/1 var(--sans); color: #8c8d82; }
+.steps__item { display: flex; align-items: center; gap: 7px; }
+.steps__item + .steps__item::before { content: ""; width: 26px; margin: 0 10px 0 3px; border-top: 1px solid var(--rule); }
+.steps__num { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--rule); font-size: 12px; background: var(--sheet); }
+.sheet[data-step="1"] .steps__item[data-n="1"],
+.sheet[data-step="2"] .steps__item[data-n="2"],
+.sheet[data-step="3"] .steps__item[data-n="3"] { color: var(--green); font-weight: 600; }
+.sheet[data-step="1"] .steps__item[data-n="1"] .steps__num,
+.sheet[data-step="2"] .steps__item[data-n="2"] .steps__num,
+.sheet[data-step="3"] .steps__item[data-n="3"] .steps__num { background: var(--green); border-color: var(--green); color: #fff; }
+.sheet__body { padding: 10px var(--gutter) calc(44px + env(safe-area-inset-bottom, 0px)); }
+.sheet__body.rsvp { border-top: 0; }
+.sheet .form, .sheet .confirm, .sheet .done { border-top: 0; padding-top: 16px; }
+.sheet .done { padding-block: 30px 10px; }
+.done__actions { display: grid; gap: 10px; width: min(100%, 320px); margin: 6px auto 0; }
+
+/* 底部固定的三个按钮：日時／地図／出欠 */
+.dock {
+  position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; margin-inline: auto; width: min(100%, var(--width));
+  display: grid; grid-template-columns: 1fr 1.35fr 1.75fr; gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(249, 247, 241, .97); border-top: 1px solid var(--rule);
+}
+.dock__item {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 4px;
+  border: 1px solid #a7aa9c; border-radius: 0; background: var(--sheet); color: var(--green);
+  font: 500 13px/1.3 var(--sans); letter-spacing: .02em; text-decoration: none; text-align: center;
+}
+.dock__item--main { background: var(--green); border-color: var(--green); color: #fff; font-size: 14px; }
+html.is-answered .dock__item--main { background: var(--sheet); border-color: #a7aa9c; color: var(--green); }
+.footer { padding-bottom: calc(46px + 72px + env(safe-area-inset-bottom, 0px)); }

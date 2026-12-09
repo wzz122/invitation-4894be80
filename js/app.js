@@ -44,6 +44,7 @@
     });
     renderDynamic();
     renderCompanionTexts();
+    renderAnswered();
     if (!confirmEl.hidden) renderConfirm(lastData);
   }
 
@@ -359,11 +360,46 @@
     });
   }
 
+  /* 回执画面（点按钮才打开）。三步：1 填写 → 2 确认 → 3 完成 */
+  var sheet = $('.js-sheet'), sheetBody = $('.js-sheet-body'), dock = $('.js-dock');
+  var sheetOpener = null;
+
   function goto(el) {
     [form, confirmEl, doneEl].forEach(function (x) { x.hidden = x !== el; });
-    var target = el === form ? $('#rsvp') : el;
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (sheet) sheet.setAttribute('data-step', el === form ? '1' : el === confirmEl ? '2' : '3');
+    if (sheet) sheet.scrollTop = 0;
     if (el !== form) el.focus({ preventScroll: true });
+  }
+  function openSheet(opener) {
+    if (!sheet) return;
+    sheetOpener = opener || null;
+    goto(form);
+    sheet.hidden = false;
+    root.classList.add('is-sheet');
+    sheet.scrollTop = 0;
+  }
+  function closeSheet() {
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    root.classList.remove('is-sheet');
+    if (sheetOpener && sheetOpener.focus) sheetOpener.focus({ preventScroll: true });
+  }
+
+  /* 记住这台设备已经回答过，页面上显示「已回答」 */
+  function readAnswered() {
+    try { return JSON.parse(localStorage.getItem('invite_rsvp_answered') || 'null'); } catch (e) { return null; }
+  }
+  function renderAnswered() {
+    var a = readAnswered();
+    root.classList.toggle('is-answered', !!a);
+    var box = $('.js-rsvp-status');
+    if (!box) return;
+    box.hidden = !a;
+    if (a) {
+      text('.js-rsvp-status-text', a.attendance === 'attend'
+        ? t('「ご出席」でご回答いただいております\nありがとうございます', '您已回复「出席」，谢谢。')
+        : t('「ご欠席」でご回答いただいております\nありがとうございます', '您已回复「缺席」，谢谢。'));
+    }
   }
 
   function send(d) {
@@ -424,12 +460,18 @@
       send(lastData).then(function () {
         show($('.js-done-attend'), lastData.attendance === 'attend');
         show($('.js-done-absent'), lastData.attendance !== 'attend');
+        try { localStorage.setItem('invite_rsvp_answered', JSON.stringify({ attendance: lastData.attendance, at: new Date().toISOString() })); } catch (e) {}
+        renderAnswered();
         goto(doneEl);
       }).catch(function () {
         show($('.js-send-error'), true);
       }).then(function () { btn.disabled = false; btn.classList.remove('is-loading'); });
     });
     $('.js-again').addEventListener('click', function () { goto(form); });
+
+    $$('.js-open-rsvp').forEach(function (b) { b.addEventListener('click', function () { openSheet(b); }); });
+    $$('.js-sheet-close').forEach(function (b) { b.addEventListener('click', closeSheet); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
   }
 
   /* ---------- 专属链接：?sei=山田&mei=太郎&side=bride ---------- */
@@ -457,31 +499,34 @@
     musicBtn.setAttribute('aria-pressed', String(on));
   }
   if (hasMusic) {
-    audio.volume = 0.6;
+    audio.volume = 0.5;
     audio.addEventListener('error', function () { musicBtn.hidden = true; hasMusic = false; });
     musicBtn.addEventListener('click', function () { setMusic(audio.paused); });
     // 切到别的应用或锁屏时自动停，回来不自动响
     document.addEventListener('visibilitychange', function () { if (document.hidden && !audio.paused) setMusic(false); });
   } else {
-    $$('.js-open[data-music="on"]').forEach(function (b) { b.hidden = true; });
+    $$('.js-open-music-wrap').forEach(function (el) { el.hidden = true; });
   }
 
-  /* ---------- 开封首屏 ---------- */
+  /* ---------- 开封首屏：一个按钮打开；下面的开关决定要不要音乐 ---------- */
   (function () {
     var intro = $('.js-intro');
-    if (!intro) return;
-    function openInvite(withMusic) {
+    function afterOpen() {
+      if (musicBtn && hasMusic) musicBtn.hidden = false;
+      if (dock) dock.hidden = false;
+    }
+    if (!intro) { afterOpen(); return; }
+    function openInvite() {
+      var sw = $('.js-open-music', intro);
       root.classList.remove('is-intro');
       intro.classList.add('is-leaving');
-      if (musicBtn && hasMusic) musicBtn.hidden = false;
-      if (withMusic) setMusic(true);
+      afterOpen();
+      if (hasMusic && sw && sw.checked) setMusic(true);
       setTimeout(function () { intro.hidden = true; }, 1200);
     }
-    if (params.get('intro') === '0') { intro.hidden = true; if (musicBtn && hasMusic) musicBtn.hidden = false; return; }
+    if (params.get('intro') === '0' || params.get('rsvp') === '1') { intro.hidden = true; afterOpen(); return; }
     root.classList.add('is-intro');
-    $$('.js-open', intro).forEach(function (b) {
-      b.addEventListener('click', function () { openInvite(b.getAttribute('data-music') === 'on'); });
-    });
+    $$('.js-open', intro).forEach(function (b) { b.addEventListener('click', openInvite); });
   })();
 
   /* ---------- 启动 ---------- */
@@ -489,4 +534,6 @@
   show($('.js-demo-banner'), isDemo);
   setLang(lang);
   syncAttendance();
+  renderAnswered();
+  if (params.get('rsvp') === '1') openSheet(null);   // 网址带 ?rsvp=1 时直接打开回执画面
 })();

@@ -28,3 +28,14 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* 图片不超出屏幕宽度 */
 img { max-width: 100%; height: auto; }
+
+/* 回执画面打开时，后面的请柬不滚动 */
+html.is-sheet, html.is-sheet body { overflow: hidden; }
+
+/* 已回答 / 未回答 时按钮上显示不同的字 */
+html:not(.is-answered) .when-answered,
+html.is-answered .when-unanswered { display: none !important; }
+
+/* 封面和回执画面显示时，底部固定按钮先收起 */
+html.is-intro .dock, html.is-sheet .dock, html.is-sheet .music { display: none !important; }
+.js-rsvp-status-text { white-space: pre-line; }
