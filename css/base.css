@@ -1,0 +1,30 @@
+/* 功能性规则：页面逻辑依赖这些，做设计时请保留，不要删改。视觉样式一律写在 style.css。 */
+
+[hidden] { display: none !important; }
+
+/* 日语 / 中文 切换 */
+html[data-lang="ja"] .t-zh,
+html[data-lang="zh"] .t-ja { display: none !important; }
+
+/* 防机器人用的隐藏栏：人看不到 */
+.form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 这些文字里用换行符分行 */
+.js-gift-text,
+.js-venue-access,
+.js-confirm-list dd { white-space: pre-line; }
+
+/* 开封首屏显示期间，后面的正文不滚动 */
+html.is-intro, html.is-intro body { overflow: hidden; }
+
+/* 音乐按钮：按当前状态只显示 ON 或 OFF */
+.music[aria-pressed="true"] .music__off,
+.music[aria-pressed="false"] .music__on { display: none; }
+
+/* 图片不超出屏幕宽度 */
+img { max-width: 100%; height: auto; }

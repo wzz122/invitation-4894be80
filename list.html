@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>回执名单</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", sans-serif; color: #222; background: #f6f6f4; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  h2 { font-size: 17px; margin: 32px 0 10px; }
+  p.sub { color: #666; margin: 0 0 16px; font-size: 14px; }
+  .notice { background: #fff6da; border: 1px solid #ecd58a; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+  .error { background: #fdecec; border: 1px solid #e7a7a7; padding: 10px 12px; border-radius: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .stat { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; }
+  .stat b { display: block; font-size: 26px; line-height: 1.2; }
+  .stat span { font-size: 13px; color: #666; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; }
+  button.primary { background: #222; color: #fff; border-color: #222; }
+  .scroll { overflow-x: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; white-space: pre-line; }
+  th { background: #fafafa; white-space: nowrap; font-weight: 600; }
+  td.nowrap { white-space: nowrap; }
+  tr.old td { color: #aaa; text-decoration: line-through; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 3px; font-size: 13px; }
+  .tag.yes { background: #e5f3e6; color: #1d6b2a; }
+  .tag.no { background: #eee; color: #555; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #bbb; border-radius: 6px; min-height: 110px; }
+  .links div { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 14px; word-break: break-all; }
+  .links b { display: block; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>回执名单</h1>
+  <p class="sub">客人在请柬里填的出席 / 缺席都在这里。这个页面只有拿到这条链接的人能看，请不要转发给客人。</p>
+
+  <div class="notice" id="demo" hidden>现在是<b>演示模式</b>：回执还没有接通云端，下面显示的只是你这台设备上自己试填的内容。</div>
+  <div class="error" id="error" hidden></div>
+
+  <div id="content" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <button class="primary" id="csv">导出表格（Excel 能打开）</button>
+      <button id="reload">刷新</button>
+    </div>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="sub" style="margin-top:8px">同一个人重复提交时，以最后一次为准；之前的会用删除线标出来，不计入人数。</p>
+  </div>
+
+  <h2>给每位客人生成专属链接</h2>
+  <p class="sub">每行写一位客人：<b>姓 名</b>（中间空一格），后面可以加「,新郎」或「,新娘」表示是哪一方的客人。客人点开专属链接会看到「◯◯ 様」，名字已经填好，只要选出席或缺席。</p>
+  <textarea id="names" placeholder="山田 太郎,新郎&#10;佐藤 花子,新娘"></textarea>
+  <div class="bar"><button class="primary" id="make">生成链接</button><button id="copyall" hidden>全部复制</button></div>
+  <div class="links" id="links"></div>
+</main>
+
+<script src="js/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cfg = (window.INVITE || {}).rsvp || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var key = (/[#&]k=([^&]+)/.exec(location.hash) || [])[1] || '';
+  var rows = [];
+  var TYPE = { adult: '大人', child: '儿童', infant: '婴幼儿' };
+
+  function fmtTime(s) {
+    var d = new Date(s); if (isNaN(d)) return '';
+    return d.toLocaleString('zh-CN', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  function load() {
+    $('error').hidden = true;
+    if (!cfg.type) {
+      $('demo').hidden = false;
+      var all = [];
+      try { all = JSON.parse(localStorage.getItem('invite_demo_rsvp') || '[]'); } catch (e) {}
+      return Promise.resolve(all.map(function (r, i) { return Object.assign({ id: i + 1, created_at: r.at }, r); }));
+    }
+    if (cfg.type !== 'supabase') return Promise.reject(new Error('这个名单页只支持云端数据库方式'));
+    if (!key) return Promise.reject(new Error('链接不完整：请用完整的名单页链接打开（链接最后有一串 #k= 开头的口令）。'));
+    return fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/wedding_rsvp_list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + cfg.key },
+      body: JSON.stringify({ p_pass: decodeURIComponent(key) }),
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('口令不对，打不开名单。请确认链接是否完整。');
+      if (!r.ok) throw new Error('读取失败（' + r.status + '），请稍后再点「刷新」。');
+      return r.json();
+    });
+  }
+  function render() {
+    // 同名的只算最后一次
+    var latest = {};
+    rows.forEach(function (r) { latest[(r.last_name + '|' + r.first_name).replace(/\s/g, '')] = r.id; });
+    rows.forEach(function (r) { r._old = latest[(r.last_name + '|' + r.first_name).replace(/\s/g, '')] !== r.id; });
+    var live = rows.filter(function (r) { return !r._old; });
+    var yes = live.filter(function (r) { return r.attendance === 'attend'; });
+    var no = live.filter(function (r) { return r.attendance !== 'attend'; });
+    var count = function (list, type) {
+      return list.reduce(function (n, r) { return n + (r.companions || []).filter(function (c) { return c.type === type; }).length; }, 0);
+    };
+    var people = yes.length + yes.reduce(function (n, r) { return n + (r.companions || []).length; }, 0);
+    var side = function (s) { return yes.filter(function (r) { return r.side === s; }).reduce(function (n, r) { return n + 1 + (r.companions || []).length; }, 0); };
+    var stats = [
+      [people, '出席总人数（含同行）'], [yes.length, '出席（组）'], [no.length, '缺席（组）'],
+      [side('groom'), '新郎方出席人数'], [side('bride'), '新娘方出席人数'],
+      [count(yes, 'child') + ' / ' + count(yes, 'infant'), '其中儿童 / 婴幼儿'],
+    ];
+    $('stats').innerHTML = '';
+    stats.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'stat';
+      var b = document.createElement('b'); b.textContent = s[0];
+      var sp = document.createElement('span'); sp.textContent = s[1];
+      d.appendChild(b); d.appendChild(sp); $('stats').appendChild(d);
+    });
+    var t = $('table'); t.innerHTML = '';
+    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '过敏/忌口', '留言', '邮箱'];
+    var tr = document.createElement('tr');
+    head.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+    t.appendChild(tr);
+    rows.slice().reverse().forEach(function (r) {
+      var tr = document.createElement('tr'); if (r._old) tr.className = 'old';
+      var cells = toCells(r);
+      cells.forEach(function (c, i) {
+        var td = document.createElement('td');
+        if (i === 1) { var s = document.createElement('span'); s.className = 'tag ' + (r.attendance === 'attend' ? 'yes' : 'no'); s.textContent = c; td.appendChild(s); }
+        else td.textContent = c;
+        if (i < 5) td.className = 'nowrap';
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+    if (!rows.length) {
+      var e = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = head.length; td.textContent = '还没有人回复。'; e.appendChild(td); t.appendChild(e);
+    }
+    $('content').hidden = false;
+  }
+  function toCells(r) {
+    return [
+      fmtTime(r.created_at),
+      r.attendance === 'attend' ? '出席' : '缺席',
+      r.side === 'groom' ? '新郎方' : '新娘方',
+      r.last_name + ' ' + r.first_name,
+      ((r.last_kana || '') + ' ' + (r.first_kana || '')).trim(),
+      (r.companions || []).map(function (c) { return c.name + '（' + (TYPE[c.type] || '') + '）'; }).join('\n'),
+      r.allergy || '', r.message || '', r.email || '',
+    ];
+  }
+  function refresh() {
+    load().then(function (data) { rows = data || []; render(); })
+      .catch(function (e) { $('error').textContent = e.message; $('error').hidden = false; });
+  }
+  $('reload').addEventListener('click', refresh);
+  $('csv').addEventListener('click', function () {
+    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '过敏/忌口', '留言', '邮箱', '人数', '是否已被新回复覆盖'];
+    var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var lines = [head.map(q).join(',')].concat(rows.map(function (r) {
+      return toCells(r).concat([r.attendance === 'attend' ? 1 + (r.companions || []).length : 0, r._old ? '是' : '']).map(q).join(',');
+    }));
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '回执名单.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // 专属链接
+  var made = [];
+  $('make').addEventListener('click', function () {
+    var base = location.href.replace(/[?#].*$/, '').replace(/list\.html$/, '');
+    made = [];
+    $('links').innerHTML = '';
+    $('names').value.split(/\n+/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var parts = line.split(/[,，、\t]/);
+      var nm = parts[0].trim().split(/[\s　]+/);
+      var sei = nm[0] || '', mei = nm.slice(1).join(' ');
+      var s = /娘|婦|bride/i.test(parts[1] || '') ? 'bride' : /郎|groom/i.test(parts[1] || '') ? 'groom' : '';
+      var url = base + '?sei=' + encodeURIComponent(sei) + (mei ? '&mei=' + encodeURIComponent(mei) : '') + (s ? '&side=' + s : '');
+      made.push(parts[0].trim() + '\n' + url);
+      var d = document.createElement('div'), b = document.createElement('b'), a = document.createElement('a');
+      b.textContent = parts[0].trim() + (s ? '（' + (s === 'bride' ? '新娘方' : '新郎方') + '）' : '');
+      a.href = url; a.textContent = url; a.target = '_blank';
+      d.appendChild(b); d.appendChild(a); $('links').appendChild(d);
+    });
+    $('copyall').hidden = !made.length;
+  });
+  $('copyall').addEventListener('click', function () {
+    var txt = made.join('\n\n'), btn = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
+      btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '全部复制'; }, 1500);
+    }).catch(function () { window.prompt('复制下面的内容', txt); });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

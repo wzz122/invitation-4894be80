@@ -1,0 +1,97 @@
+/*
+ * 请柬的全部可改信息都在这一个文件里。
+ * 改完保存、刷新网页就生效，不用动其他文件。
+ *
+ * 【还没定的内容】留空字符串 '' 即可，页面会显示「◯」占位，不会显示错的信息。
+ */
+window.INVITE = {
+  couple: {
+    groom: {
+      kanji: '張 志豪',        // 日文汉字写法
+      kana: '',                // 读音（ふりがな），例：'ちょう しごう'。没确认前留空
+      roman: 'Zhang Zhihao',
+      first: 'Zhihao',
+      zh: '张志豪',
+      intro: '',               // 一两句自我介绍（日文），可不填
+      introZh: '',             // 同一段的中文
+    },
+    bride: {
+      kanji: '李 競芸',
+      kana: '',                // 例：'り きょうげい'
+      roman: 'Li Jingyi',
+      first: 'Jingyi',
+      zh: '李竞艺',
+      intro: '',
+      introZh: '',
+    },
+  },
+
+  event: {
+    // 以下日期时间来自酒店的安排表（張・李ご両家様，40 名）
+    date: '2027-03-27',        // 日本这场的日期（星期六）
+    receptionTime: '',         // 受付（客人签到）开始，例：'10:00'。还没定，定了填这里
+    ceremonyTime: '10:30',     // 挙式（仪式）开始。没有仪式就留空
+    ceremonyPlace: 'チャペル',  // 仪式在哪个厅
+    partyTime: '11:30',        // 披露宴（婚宴）开始
+    partyPlace: '浜離宮',       // 婚宴在哪个厅
+    endTime: '14:30',          // 预计结束（お開き）。可不填
+    // 礼金方式：日本客人最在意这一条。三选一，没定就留空：
+    //   'kaihi'   = 会费制（每人固定金额，下面 feeAmount 填金额）
+    //   'goshugi' = 按日本习惯收祝仪（礼金），页面上不特别写
+    //   'jitai'   = 谢绝礼金（页面写「ご祝儀などのお気遣いはなさいませんよう」）
+    giftStyle: '',
+    feeAmount: '',             // 会费金额，例：'15,000円'
+    venue: {
+      name: 'コンラッド東京',   // 会场名。宴会厅和楼层定了以后接在后面，例：'コンラッド東京 2階 ◯◯'
+      zip: '105-7337',         // 邮编
+      address: '東京都港区東新橋1-9-1',
+      tel: '03-6388-8000',     // 酒店总机（代表），已对照酒店官方交通图
+      access: '都営大江戸線・ゆりかもめ「汐留駅」徒歩約1分\nJR「新橋駅」汐留口 徒歩約7分',   // 换行写 \n
+      mapQuery: 'コンラッド東京', // 给谷歌地图搜的关键字
+      url: 'https://conrad-tokyo.hiltonjapan.co.jp/',   // 会场官网（conradtokyo.jp 会跳到这里）
+      accessMapImg: 'img/access-underground.png',       // 酒店官方的地下步道指引图（不要就留空）
+      accessMapPdf: 'files/conrad-tokyo-access-map.pdf', // 酒店官方交通图完整版
+    },
+    rsvpDeadline: '',          // 回执截止日，例：'2027-02-20'
+    letterDate: '',            // 请柬落款的年月，例：'2027-01'（显示成「2027年1月吉日」）
+    // 补充说明，一条一行；没有就留空数组。例：
+    // { ja: '当日は平服でお越しください', zh: '当天请穿便服出席' }
+    notes: [],
+  },
+
+  music: true,                 // 背景音乐（audio/bgm.mp3）。不要音乐就改成 false
+
+  // 回执（出席/缺席）存到哪里。type 留空 = 演示模式，只在本机显示、不会真的保存。
+  rsvp: {
+    type: 'supabase',          // 'supabase' 或 'gas'
+    url: 'https://iqwifqkswbjpmubnfobc.supabase.co',
+    key: 'sb_publishable_vF0l5xe7W8u0guUMW6MaMA_lb2OVq-A',   // 公开钥匙：只能新增回执，读不到任何数据
+  },
+};
+
+/* 只用于看版面的示例数据：网址后面加 ?sample=1 才会用到，全部是假信息。 */
+window.INVITE_SAMPLE = {
+  event: {
+    date: '2027-03-20',
+    receptionTime: '11:00',
+    ceremonyTime: '11:30',
+    partyTime: '12:30',
+    endTime: '15:00',
+    giftStyle: 'kaihi',
+    feeAmount: '15,000円',
+    venue: {
+      name: 'サンプルホテル 3階 鳳凰の間',
+      zip: '000-0000',
+      address: '東京都サンプル区見本町1-2-3',
+      tel: '00-0000-0000',
+      access: 'サンプル駅 中央口より徒歩5分',
+      mapQuery: '東京駅',
+      url: '',
+    },
+    rsvpDeadline: '2027-02-20',
+    letterDate: '2027-01',
+    notes: [
+      { ja: '当日は平服でお越しください', zh: '当天请穿便服出席' },
+    ],
+  },
+};
