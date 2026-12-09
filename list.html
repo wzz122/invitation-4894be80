@@ -225,6 +225,8 @@
   });
 
   refresh();
+  // 页面开着的时候每分钟自动刷新一次，不用手动点
+  setInterval(function () { if (!document.hidden) refresh(); }, 60000);
 })();
 </script>
 </body>

@@ -79,6 +79,14 @@ window.INVITE = {
 
   music: true,                 // 背景音乐（audio/bgm.mp3）。不要音乐就改成 false
 
+  // 回执邮件通知（双保险）：客人提交后，除了存进名单页，再发一封邮件到新人的邮箱。
+  // id 填邮件转发服务（FormSubmit）给的那串随机字符，不要直接写邮箱地址（这个文件是公开的）。留空 = 不发邮件。
+  notify: {
+    type: 'formsubmit',
+    id: '',
+    cc: '',                    // 想同时抄送给另一个邮箱就填这里（会公开在这个文件里，介意就留空）
+  },
+
   // 回执（出席/缺席）存到哪里。type 留空 = 演示模式，只在本机显示、不会真的保存。
   rsvp: {
     type: 'supabase',          // 'supabase' 或 'gas'

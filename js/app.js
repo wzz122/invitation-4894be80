@@ -443,19 +443,14 @@
     }
   }
 
-  function send(d) {
-    var body = {
-      attendance: d.attendance, side: d.side,
-      last_name: d.last_name, first_name: d.first_name,
-      last_kana: d.last_kana, first_kana: d.first_kana,
-      email: d.email, companions: d.companions,
-      party_size: d.attendance === 'attend' ? 1 + d.companions.length : 0,
-      allergy: d.allergy, message: d.message, lang: d.lang,
-    };
-    if (d.website) return Promise.resolve();            // 机器人填了隐藏栏：假装成功，不保存
+  /* 回执走两条路（双保险）：① 存进名单页的数据库 ② 发邮件到新人指定的邮箱。
+     任何一条成功，客人就看到「已收到」；两条都失败才提示重试。 */
+  var notifyCfg = cfg.notify || {};
+
+  function saveToList(body) {
     if (rsvpCfg.type === 'supabase') {
       return fetch(rsvpCfg.url.replace(/\/$/, '') + '/rest/v1/wedding_rsvp', {
-        method: 'POST',
+        method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json', apikey: rsvpCfg.key, Authorization: 'Bearer ' + rsvpCfg.key, Prefer: 'return=minimal' },
         body: JSON.stringify(body),
       }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
@@ -474,6 +469,62 @@
       } catch (e) {}
       setTimeout(resolve, 500);
     });
+  }
+
+  function mailEnabled() { return notifyCfg.type === 'formsubmit' && !!notifyCfg.id; }
+
+  function sendMail(body, savedOk) {
+    if (!mailEnabled()) return Promise.reject(new Error('mail off'));
+    var TYPE = { adult: '大人', child: '儿童', infant: '婴幼儿' };
+    var attend = body.attendance === 'attend';
+    var name = body.last_name + ' ' + body.first_name;
+    var now = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Tokyo', hour12: false });
+    var mail = {
+      _subject: '【婚礼回执】' + name + '：' + (attend ? '出席（共' + body.party_size + '人）' : '缺席') + (savedOk ? '' : '（名单页未存上）'),
+      _template: 'table',
+      _captcha: 'false',
+      '出席': attend ? '出席' : '缺席',
+      '哪一方': body.side === 'groom' ? '新郎方' : '新娘方',
+      '姓名': name,
+      '读音': ((body.last_kana || '') + ' ' + (body.first_kana || '')).trim() || '（未填）',
+      '出席人数': String(body.party_size),
+      '同行的人': (body.companions || []).map(function (c) { return c.name + '（' + (TYPE[c.type] || '') + '）'; }).join('、') || '（无）',
+      '过敏/忌口': body.allergy || '（无）',
+      '留言': body.message || '（无）',
+      '提交时间（日本）': now,
+      '名单页': savedOk ? '已同时保存到名单页' : '【注意】这一条没有存进名单页，请以这封邮件为准',
+    };
+    if (body.email) mail.email = body.email;          // 客人留了邮箱：新人可以直接回复这封邮件
+    if (notifyCfg.cc) mail._cc = notifyCfg.cc;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    return fetch('https://formsubmit.co/ajax/' + encodeURIComponent(notifyCfg.id), {
+      method: 'POST', keepalive: true, signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(mail),
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('mail rejected'); })
+      .then(function () { clearTimeout(timer); }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function send(d) {
+    var body = {
+      attendance: d.attendance, side: d.side,
+      last_name: d.last_name, first_name: d.first_name,
+      last_kana: d.last_kana, first_kana: d.first_kana,
+      email: d.email, companions: d.companions,
+      party_size: d.attendance === 'attend' ? 1 + d.companions.length : 0,
+      allergy: d.allergy, message: d.message, lang: d.lang,
+    };
+    if (d.website) return Promise.resolve();            // 机器人填了隐藏栏：假装成功，不保存
+    var savedOk = false;
+    return saveToList(body).then(function () { savedOk = true; }, function () { savedOk = false; })
+      .then(function () {
+        if (!mailEnabled()) { if (!savedOk) throw new Error('save failed'); return; }
+        return sendMail(body, savedOk).then(null, function () {
+          if (!savedOk) throw new Error('both channels failed');   // 两条路都没通：让客人重试
+        });
+      });
   }
 
   if (form) {
