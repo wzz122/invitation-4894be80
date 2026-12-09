@@ -352,3 +352,7 @@ html:not(.js) .intro { display: none; }
 .info__access-note { margin-top: 8px; font-size: 13px; color: var(--soft); }
 .footer__credit { margin-top: 26px; font: 11px/1.6 var(--sans); letter-spacing: .06em; color: var(--soft); opacity: .8; }
 .nb { display: inline-block; }
+
+/* —— 后补：回执移到前面以后，完成画面不再是页面最后一段，去掉为收尾预留的空白 —— */
+.done { min-height: 0; padding-block: 34px 12px; }
+body:has(.js-done:not([hidden])) .footer::before { display: block; }
