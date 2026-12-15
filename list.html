@@ -138,7 +138,7 @@
       d.appendChild(b); d.appendChild(sp); $('stats').appendChild(d);
     });
     var t = $('table'); t.innerHTML = '';
-    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '过敏/忌口', '留言', '邮箱'];
+    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '食物过敏', '留言', '邮箱'];
     var tr = document.createElement('tr'); tr.className = 'head';
     head.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
     t.appendChild(tr);
@@ -178,7 +178,7 @@
   }
   $('reload').addEventListener('click', refresh);
   $('csv').addEventListener('click', function () {
-    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '过敏/忌口', '留言', '邮箱', '人数', '是否已被新回复覆盖'];
+    var head = ['时间', '出席', '哪一方', '姓名', '读音', '同行的人', '食物过敏', '留言', '邮箱', '人数', '是否已被新回复覆盖'];
     var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
     var lines = [head.map(q).join(',')].concat(rows.map(function (r) {
       return toCells(r).concat([r.attendance === 'attend' ? 1 + (r.companions || []).length : 0, r._old ? '是' : '']).map(q).join(',');

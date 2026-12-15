@@ -1,0 +1,186 @@
+/* V7 / Four photographic poems. Photos stay untouched; no invented scenery. */
+:root{--width:960px;--paper:#f5f1e9;--sheet:#f5f1e9;--surround:#d9d6cf;--ink:#302f2d;--green:#3e4540;--soft:#6d6b65;--rule:#cfc8bd;--gutter:30px;--roman:"Baskerville","Iowan Old Style","Palatino Linotype","Times New Roman",serif}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{overflow-wrap:normal;background:var(--paper);box-shadow:none}
+figure,p{margin:0}a{text-decoration-thickness:1px}.btn{border-radius:0;font-weight:400}
+:focus-visible{outline:2px solid #8d584a;outline-offset:5px}
+.lang{right:max(14px,calc(50% - var(--width)/2 + 18px));background:var(--paper);z-index:7}
+.music{z-index:5;background:var(--paper)}
+html.is-intro .lang{background:#f5f1e9eF;padding-inline:4px}
+html.is-intro .lang__btn,html.is-intro .lang__btn[aria-pressed=true]{color:#302f2d}
+.intro{background:var(--paper);color:var(--ink)}
+.intro__inner{display:block;min-height:100svh;padding:0;overflow:visible;text-align:center;isolation:auto}
+.intro__inner::before{display:none}
+.cover-art{position:relative;height:56svh;min-height:270px;max-height:610px;overflow:hidden;background:#242520}
+.cover-art>img{width:100%;height:100%;object-fit:cover;object-position:50% 43%}
+.cover-title{position:absolute;left:30px;top:60px;writing-mode:vertical-rl;text-orientation:upright;font:400 62px/1.12 var(--mincho);letter-spacing:.12em;color:#f7f1e7;text-shadow:0 1px 4px #0003}
+.cover-seasonline{position:absolute;left:31px;bottom:23px;color:#f5f1e9;font:12px/1.8 var(--mincho);letter-spacing:.3em}
+.cover-letter{padding:26px 30px 15px;position:relative}
+.cover-label{font:9px/1.5 var(--sans);letter-spacing:.25em;color:#747068;margin-bottom:12px}
+.intro__names{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;align-items:baseline;font:400 34px/1.2 var(--roman);letter-spacing:-.02em;color:var(--ink);margin:0}
+.intro__names .js-bride-first{padding:0}.intro__amp{margin:0;font-size:22px;color:#847368}
+.cover-verse{font:14px/1.9 var(--mincho);letter-spacing:.055em;margin-top:12px}
+.intro__date{font:11px/1.7 var(--sans);letter-spacing:.14em;color:#646159;margin-top:17px}
+.intro__place{font-size:12px;color:#646159;letter-spacing:.08em}
+.intro__guest{color:var(--ink);font-size:14px;margin:6px 0 10px}
+.intro__actions{max-width:300px;width:100%;margin:19px auto 0;gap:0}
+.intro__open{background:transparent;color:var(--ink);border:1px solid #8d8c7d;min-height:46px;font-size:13px;letter-spacing:.12em}
+.intro__music{color:#66675f;font-size:11px;min-height:32px;margin-top:3px}
+.intro__music-box{border-color:#757a6a}.intro__music input:checked+.intro__music-box::after{border-color:#485140}
+@media(hover:hover){.intro__open.btn--primary:hover{background:#e9e3d7;color:var(--ink);border-color:#8d8c7d}}
+/* A quiet title page, with direct routes to the functional information. */
+.folio-prologue{padding:66px 26px 48px;background:var(--paper);text-align:center;border-bottom:0}
+.prologue-overline{font:9px/1.6 var(--sans);letter-spacing:.22em;color:#706c64}
+.folio-prologue h1{font:400 80px/1.35 var(--mincho);letter-spacing:.16em;margin:20px 0 16px;padding-left:.16em}
+.prologue-poem{font:16px/2 var(--mincho);letter-spacing:.08em}
+.season-index{display:flex;justify-content:center;align-items:center;gap:21px;margin:36px 0 32px}
+.season-index a{font:15px/44px var(--mincho);text-decoration:none;min-width:40px;min-height:44px;position:relative;color:var(--ink)}
+.season-index a+a::before{content:"";position:absolute;left:-11px;top:15px;height:14px;border-left:1px solid #c6beb0}
+.prologue-dateline{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;font:10px/1.8 var(--sans);letter-spacing:.13em;color:#69665e}
+.prologue-skip{display:inline-block;font:12px/44px var(--sans);margin-top:7px;color:#686960}
+/* Each chapter is a different composition, not a repeated card. */
+.seasons-folio{padding:0;margin:0;background:var(--paper)}
+.chapter{position:relative;overflow:hidden;isolation:isolate;scroll-margin-top:48px}
+.chapter-heading{z-index:2;position:absolute}
+.season-glyph{font:400 112px/1.06 var(--mincho);letter-spacing:-.06em}
+.season-word{display:block;margin:11px 0 0 10px;font:9px/1.5 var(--sans);letter-spacing:.24em;font-weight:400}
+.folio-photo{margin:0}.folio-photo img{width:100%;height:auto;display:block;filter:none;border-radius:0}
+.folio-photo .photo-open{overflow:hidden;outline-offset:6px}
+.chapter-poem{font:17px/2.15 var(--mincho);font-weight:400;letter-spacing:.035em;overflow-wrap:normal;word-break:normal;line-break:strict}
+.chapter-poem>span{display:block}
+html[data-lang=ja] .chapter-poem{font-size:15px;letter-spacing:.02em;line-height:2.15}
+.chapter-note{font:11px/1.8 var(--mincho);letter-spacing:.28em;color:#77766d}
+/* I. Nearness: small intimate photograph, a large empty margin, off-centre type. */
+.chapter-winter{background:#e9e8e3;padding:160px 28px 64px;min-height:650px}
+.chapter-winter .chapter-heading{right:35px;top:35px;color:#474b45}
+.winter-kiss{width:74%;max-width:360px}
+.winter-kiss img{aspect-ratio:1;object-fit:contain}
+.winter-verse{margin:36px 0 0 20%}
+.chapter-winter .chapter-note{position:absolute;right:28px;top:260px;writing-mode:vertical-rl}
+/* II. Unfolding: landscape and a small portrait; the poem is in the open space. */
+.chapter-spring{background:#f6f0eb;padding:154px 0 70px}
+.chapter-spring .chapter-heading{left:25px;top:32px;color:#6e7662}
+.spring-landscape{width:84%;margin:0 0 0 auto}
+.spring-landscape img{aspect-ratio:1120/766;object-fit:contain}
+.spring-bottom{display:grid;grid-template-columns:30% 1fr;gap:22px;padding:0 27px;margin-top:32px;align-items:start}
+.spring-portrait{margin-top:19px}
+.spring-portrait img{aspect-ratio:3/4;object-fit:contain}
+.spring-bottom .chapter-poem{font-size:15px;line-height:2.2;padding-top:9px}
+html[data-lang=ja] .spring-bottom .chapter-poem{font-size:13px;line-height:2.2;letter-spacing:0}
+/* III. Light: no frame around the sea. Type stays in the empty sky, not on faces. */
+.chapter-summer{background:#16243c;color:#f5f1e9;padding:0 0 58px}
+.summer-stage{position:relative}
+.summer-fireworks img{aspect-ratio:880/559;object-fit:contain}
+.chapter-summer .chapter-heading{top:24px;left:27px;color:#fbf7ed;text-shadow:0 1px 3px #0002;pointer-events:none}
+.chapter-summer .season-glyph{font-size:104px}
+.chapter-summer .season-word{margin-top:10px;margin-left:4px;font-size:8px}
+.summer-bottom{position:relative;padding:36px 28px 0 25%;min-height:213px}
+.summer-aside{position:absolute;left:28px;top:45px;writing-mode:vertical-rl;font:11px/1.8 var(--mincho);letter-spacing:.24em;color:#b2c0d2}
+.summer-bottom .chapter-poem{font-size:17px;line-height:2.1}
+/* IV. Gratitude: a red portrait, an unprinted margin; the ending stays in autumn. */
+.chapter-autumn{background:#eee4da;color:#3f302b;padding:132px 0 52px}
+.chapter-autumn .chapter-heading{top:39px;left:24px;color:#743b3d}
+.chapter-autumn .season-glyph{font-size:96px}
+.autumn-portrait{width:66%;margin:0 0 0 auto}
+.autumn-portrait img{aspect-ratio:540/809;object-fit:contain}
+.autumn-verse{padding:32px 30px 0}
+.autumn-verse .chapter-poem{font-size:17px}
+.autumn-close{margin:38px 30px 0;padding-top:23px;border-top:1px solid #cbb7a7;font:13px/2 var(--mincho);letter-spacing:.025em;color:#715b4e;text-align:left}
+/* Invitation and logistics remain simple: no fifth chapter or photo epilogue. */
+main>.section{max-width:650px;margin-inline:auto;padding:66px 30px;background:transparent;border:0}
+main>.section>.section__head{margin-bottom:29px}
+.section__en{font:9px/1.8 var(--sans);letter-spacing:.22em;color:#767368}
+.section__title{font:400 25px/1.8 var(--mincho);margin-top:12px;letter-spacing:.1em;color:var(--ink)}
+.section__title::before,.section__title::after{display:none}
+.message__body{font-size:16px;line-height:2.3;letter-spacing:.025em}
+.message__body p+p{margin-top:24px}
+.message__body .message__sign{font-size:22px;margin-top:10px}
+.message__body .message__date{margin-top:38px}
+main>.countdown{padding-block:32px 44px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);max-width:560px}
+.countdown .section__title{font-size:19px}.countdown__num{font:42px/1.2 var(--roman)}
+.info__block{background:transparent}.info__times{font-family:var(--sans)}
+main>.rsvp{border-block:1px solid var(--rule);max-width:560px}.rsvp__lead{font-size:15px;line-height:2}
+.rsvp__soft{font-size:13px}.rsvp .btn--primary{min-width:230px;background:#4b5146}
+.profile__list{max-width:400px;margin:auto;gap:36px}.profile__item--bride{padding-top:0}
+.profile__photo{padding:0;border:0;max-width:130px;margin:auto}.profile__name{font-size:19px}
+.profile__role{font-size:16px}.profile__kana,.profile__roman{font-size:12px}
+.footer{background:var(--paper);max-width:650px;margin:auto;padding:24px 30px 105px}
+.footer__thanks{font:italic 36px/1.4 var(--roman);color:#696755}
+.footer__names{font-size:22px}.footer__credit{font-size:9px}
+.dock{background:#f5f1e9f7;border-top:1px solid #cfc8bd;padding:7px 18px calc(7px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr 1fr 1.3fr;backdrop-filter:blur(10px)}
+.dock__item{font-size:11px;min-height:42px}.dock__item--main{background:#4b5146;font-size:12px}
+.sheet{width:min(100%,560px);box-shadow:0 0 0 100vmax #171b164d;background:var(--paper)}
+.sheet__bar,.sheet__body.rsvp{background:var(--paper)}
+.photo-viewer{z-index:15}.photo-viewer__close{min-height:48px;min-width:48px}
+/* Small-phone composition and language-specific line measures. */
+@media(max-width:360px){
+ .cover-letter{padding:19px 22px 10px}.cover-art{height:50svh;min-height:250px}.cover-title{font-size:51px;left:24px;top:60px}
+ .intro__names{font-size:28px}.cover-verse{font-size:12px}.intro__date{margin-top:12px}.intro__actions{margin-top:13px}.cover-label{font-size:8px}
+ .folio-prologue{padding-top:52px}.folio-prologue h1{font-size:68px}.prologue-poem{font-size:14px}
+ .chapter-winter{padding:144px 24px 52px;min-height:580px}.chapter-winter .chapter-heading{right:28px;top:32px}
+ .season-glyph{font-size:98px}.winter-verse{margin-left:12%}.chapter-poem{font-size:16px}
+ .chapter-winter .chapter-note{right:24px;top:240px}
+ .chapter-spring{padding-top:142px}.spring-bottom{gap:16px;padding-inline:22px;grid-template-columns:28% 1fr}
+ .spring-bottom .chapter-poem{font-size:13px}html[data-lang=ja] .spring-bottom .chapter-poem{font-size:12px}
+ .chapter-summer .season-glyph{font-size:84px}.chapter-summer .chapter-heading{left:23px;top:20px}
+ .summer-bottom{padding-left:24%;padding-right:20px}.summer-bottom .chapter-poem{font-size:15px}html[data-lang=ja] .summer-bottom .chapter-poem{font-size:14px}
+ .chapter-autumn{padding-top:120px}.chapter-autumn .season-glyph{font-size:80px}.chapter-autumn .chapter-heading{left:23px;top:36px}
+ .autumn-verse{padding-inline:24px}.autumn-verse .chapter-poem{font-size:15px}html[data-lang=ja] .autumn-verse .chapter-poem{font-size:13px}
+ .autumn-close{margin-inline:24px;font-size:12px}main>.section{padding-inline:24px}
+}
+@media(min-width:760px){
+ .intro__inner{display:grid;grid-template-columns:56% 44%;min-height:100svh;align-items:center}
+ .cover-art{height:100svh;max-height:none;min-height:620px}.cover-art>img{object-position:50% 50%}
+ .cover-title{font-size:90px;left:40px;top:80px}.cover-seasonline{left:40px;bottom:40px}
+ .cover-letter{padding:58px 35px}.cover-label{font-size:10px;margin-bottom:28px}.intro__names{font-size:36px;row-gap:4px}
+ .cover-verse{font-size:15px;margin:26px 0}.intro__date{font-size:12px}.intro__place{font-size:13px}.intro__actions{margin-top:36px}
+ .folio-prologue{padding:85px 30px 70px}.folio-prologue h1{font-size:122px;margin:25px 0}.prologue-poem{font-size:20px}.prologue-overline{font-size:10px}
+ .prologue-dateline{font-size:11px}.season-index{gap:30px;margin-block:32px}.season-index a{font-size:17px}.season-index a+a::before{left:-15px}
+ .chapter-poem{font-size:23px;line-height:2.2}html[data-lang=ja] .chapter-poem{font-size:20px}
+ .chapter-winter{padding:114px 9% 100px;min-height:660px}
+ .winter-kiss{width:49%;max-width:none;margin:82px 0 0}
+ .chapter-winter .chapter-heading{right:16%;top:65px}.season-glyph{font-size:174px}.season-word{font-size:11px;margin:17px 0 0 15px}
+ .winter-verse{position:absolute;right:7.5%;top:352px;margin:0;width:34%}
+ .chapter-winter .chapter-note{right:6%;top:115px;font-size:13px}
+ .chapter-spring{padding:180px 0 95px}
+ .chapter-spring .chapter-heading{left:7.5%;top:56px}
+ .spring-landscape{width:72%;margin:28px 5% 0 auto}
+ .spring-bottom{margin:43px 7.5% 0;grid-template-columns:30% 1fr;gap:13%;padding:0;align-items:center}
+ .spring-portrait{width:100%;margin:0}
+ .spring-bottom .chapter-poem{font-size:22px;line-height:2.25;padding:0}html[data-lang=ja] .spring-bottom .chapter-poem{font-size:19px}
+ .chapter-summer .chapter-heading{top:75px;left:7%}.chapter-summer .season-glyph{font-size:190px}.chapter-summer .season-word{font-size:12px;margin-left:10px}
+ .summer-bottom{padding:55px 8% 30px 44%;min-height:315px}.summer-bottom .chapter-poem{font-size:24px;line-height:2.2}
+ .summer-aside{top:75px;left:15%;font-size:14px}
+ .chapter-autumn{padding:145px 0 75px}
+ .chapter-autumn .chapter-heading{left:9%;top:75px}.chapter-autumn .season-glyph{font-size:172px}
+ .autumn-portrait{width:43%;margin-right:8%;margin-left:auto}
+ .autumn-verse{position:absolute;left:8%;top:352px;padding:0;width:39%}
+ .autumn-verse .chapter-poem{font-size:21px;line-height:2.3}html[data-lang=ja] .autumn-verse .chapter-poem{font-size:17px;line-height:2.3}
+ .autumn-close{margin:60px 8% 0;padding-top:27px;font-size:16px}
+ .dock{width:min(100%,580px);border:1px solid #cfc8bd;border-bottom:0;}
+ main>.section{padding-block:80px}.message__body{font-size:18px}.section__title{font-size:28px}.footer{padding-top:15px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro,.chapter-heading,.photo-reveal,.motion-copy{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}}
+@media print{.chapter{break-inside:avoid}.intro,.dock,.lang,.music,.sheet{display:none!important}.chapter-poem,.photo-reveal{opacity:1!important;transform:none!important}body{max-width:700px}.chapter-winter .winter-verse,.chapter-autumn .autumn-verse{position:static;width:auto;padding:25px;margin:0}}
+/* Keep the photographic reading surface free of application controls. */
+html.reading-poetry .dock{display:none!important}
+.lang{position:absolute}
+.music{position:absolute}
+.chapter-winter .season-word{text-align:right;margin-left:0;margin-right:0}
+.chapter-spring .season-word{position:absolute;writing-mode:vertical-rl;left:0;top:145px;margin:0;letter-spacing:.18em}
+.spring-bottom .chapter-poem{font-size:16px}
+html[data-lang=ja] .spring-bottom .chapter-poem{font-size:15px}
+.footer-languages{display:flex;justify-content:center;gap:10px;margin:28px 0 10px}
+.footer-languages .lang__btn{background:transparent;border:0}
+@media(max-width:360px){
+ .spring-bottom .chapter-poem{font-size:14.5px}html[data-lang=ja] .spring-bottom .chapter-poem{font-size:14px}
+ .chapter-spring .season-word{top:135px}
+ .autumn-verse .chapter-poem{font-size:16px}html[data-lang=ja] .autumn-verse .chapter-poem{font-size:15px}
+ .dock{grid-template-columns:.7fr 1fr 1.6fr;padding-inline:12px;gap:4px}
+ .dock__item{letter-spacing:0}
+}
+@media(min-width:760px){
+ .chapter-spring .season-word{writing-mode:horizontal-tb;position:static;margin:17px 0 0 15px}
+ .spring-bottom .chapter-poem{font-size:22px}html[data-lang=ja] .spring-bottom .chapter-poem{font-size:19px}
+}
+.dock{backdrop-filter:none;background:#f5f1e9}

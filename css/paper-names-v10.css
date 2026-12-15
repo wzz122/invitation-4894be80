@@ -1,0 +1,75 @@
+/* V10: existing paper fibres are more legible. Photos and inputs stay untextured. */
+:root {
+  --paper: #f5f1e8;
+  --sheet: #f5f1e8;
+  --ink: #403e37;
+  --washi: url("../img/washi-v10.jpg");
+  --washi-indigo: url("../img/washi-indigo-v10.jpg");
+  --washi-scale: 480px;
+}
+body,.intro,.intro__inner,.cover-letter,.folio-prologue,.seasons-folio,
+.footer,.sheet,.sheet__bar,.sheet__body.rsvp,.soundtrack-dialog {
+  background-color: var(--paper);
+  background-image: var(--washi);
+  background-repeat: repeat;
+  background-blend-mode: multiply;
+  background-size: var(--washi-scale) var(--washi-scale);
+}
+.chapter {
+  background-image: var(--washi);
+  background-repeat: repeat;
+  background-size: var(--washi-scale) var(--washi-scale);
+  background-blend-mode: multiply;
+}
+.chapter-spring { background-color: #f5efeb; }
+.chapter-summer {
+  background-color: #263b50;
+  background-image: var(--washi-indigo);
+  background-blend-mode: soft-light;
+}
+.chapter-autumn { background-color: #ede3d1; }
+.chapter-winter { background-color: #f1f1ef; }
+.cover-verse,.prologue-poem { letter-spacing: .09em; line-height: 2.1; }
+.emblem,.season-symbol { opacity: .91; }
+/* A single language-aware, full-name treatment across cover, signature and footer. */
+.intro__names,.hero__names,.footer__names {
+  font-family: var(--mincho);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: .06em;
+}
+.intro__names {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  font-size: clamp(24px,7.2vw,32px);
+}
+.intro__names .js-groom-first,.intro__names .js-bride-first,
+.hero__names .js-groom-first,.hero__names .js-bride-first,
+.footer__names .js-groom-first,.footer__names .js-bride-first {
+  white-space: nowrap;
+  padding: 0;
+}
+.intro__names .intro__amp,.name-separator {
+  font-family: var(--mincho);
+  font-style: normal;
+  font-size: .52em;
+  line-height: 1;
+  color: #847368;
+  letter-spacing: 0;
+}
+.intro__names .intro__amp { margin: 0; }
+.footer__names { font-size: 22px; }
+.footer__names .name-separator { margin-inline: 13px; vertical-align: .15em; }
+.message__sign,.profile__name { font-family: var(--mincho); font-style: normal; }
+@media (max-width: 360px) {
+  .intro__names { font-size: 24px; gap: 12px; }
+  .footer__names { font-size: 20px; }
+}
+@media (min-width: 760px) {
+  .intro__names { font-size: 32px; gap: 20px; }
+}

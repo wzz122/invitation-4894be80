@@ -7,19 +7,19 @@
 window.INVITE = {
   couple: {
     groom: {
-      kanji: '張 志豪',        // 日文汉字写法
+      kanji: '張志豪',        // 日文汉字写法
       kana: '',                // 读音（ふりがな），例：'ちょう しごう'。没确认前留空
-      roman: 'Zhang Zhihao',
-      first: 'Zhihao',
+      roman: '',
+      first: '張志豪',
       zh: '张志豪',
       intro: '',               // 一两句自我介绍（日文），可不填
       introZh: '',             // 同一段的中文
     },
     bride: {
-      kanji: '李 競芸',
+      kanji: '李競藝',
       kana: '',                // 例：'り きょうげい'
-      roman: 'Li Jingyi',
-      first: 'Jingyi',
+      roman: '',
+      first: '李競藝',
       zh: '李竞艺',
       intro: '',
       introZh: '',
@@ -60,24 +60,27 @@ window.INVITE = {
     giftStyle: '',
     feeAmount: '',             // 会费金额，例：'15,000円'
     venue: {
-      name: 'コンラッド東京',   // 会场名。宴会厅和楼层定了以后接在后面，例：'コンラッド東京 2階 ◯◯'
+      name: 'コンラッド東京',
+      nameEn: 'CONRAD TOKYO',
+      nameZh: '东京康莱德酒店',   // 会场名。宴会厅和楼层定了以后接在后面，例：'コンラッド東京 2階 ◯◯'
       zip: '105-7337',         // 邮编
       address: '東京都港区東新橋1丁目9番1号',   // 按酒店请柬模板的正式写法
       tel: '03-6388-8000',     // 酒店总机（代表），已对照酒店官方交通图
-      access: '都営大江戸線・ゆりかもめ「汐留駅」徒歩約1分\nJR「新橋駅」汐留口 徒歩約7分',   // 换行写 \n
+      access: '都営大江戸線・ゆりかもめ「汐留駅」徒歩約1分\nJR「新橋駅」汐留口 徒歩約7分',
+      accessZh: '都营大江户线、百合海鸥线「汐留站」步行约1分钟\nJR「新桥站」汐留口步行约7分钟',   // 换行写 \n
       mapQuery: 'コンラッド東京', // 给谷歌地图搜的关键字
       url: 'https://conrad-tokyo.hiltonjapan.co.jp/',   // 会场官网（conradtokyo.jp 会跳到这里）
       accessMapImg: 'img/access-underground.png',       // 酒店官方的地下步道指引图（不要就留空）
       accessMapPdf: 'files/conrad-tokyo-access-map.pdf', // 酒店官方交通图完整版
     },
-    rsvpDeadline: '',          // 回执截止日，例：'2027-02-20'
+    rsvpDeadline: '2027-01-19',          // 回执截止日，例：'2027-02-20'
     letterDate: '',            // 请柬落款的年月，例：'2027-01'（显示成「2027年1月吉日」）
     // 补充说明，一条一行；没有就留空数组。例：
     // { ja: '当日は平服でお越しください', zh: '当天请穿便服出席' }
     notes: [],
   },
 
-  music: true,                 // 背景音乐（audio/bgm.mp3）。不要音乐就改成 false
+  music: true,                 // Soundtrack is configured below; no legacy BGM is used.
 
   // 回执邮件通知（双保险）：客人提交后，除了存进名单页，再发一封邮件到新人的邮箱。
   // id 填邮件转发服务（FormSubmit）给的那串随机字符，不要直接写邮箱地址（这个文件是公开的）。留空 = 不发邮件。
@@ -121,3 +124,13 @@ window.INVITE_SAMPLE = {
     ],
   },
 };
+
+// V8 soundtrack. Keep src empty until the correct audio is supplied.
+// Example: src: 'audio/life-is-beautiful-the-afters.mp3'
+window.INVITE.musicTrack = {
+  title: 'Life Is Beautiful',
+  artist: 'The Afters',
+  src: '',
+  officialUrl: 'https://www.youtube.com/watch?v=bxlLAdXypCY'
+};
+window.INVITE.musicPreview = false;

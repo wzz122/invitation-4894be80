@@ -17,7 +17,8 @@
   var venue = ev.venue || {};
   var couple = cfg.couple || {};
   var rsvpCfg = cfg.rsvp || {};
-  var isDemo = !rsvpCfg.type;
+  var isDemo = !rsvpCfg.type || cfg.preview === true || params.get('preview') === '1';
+  if (isDemo) rsvpCfg = {};
 
   /* ---------- 语言 ---------- */
   var lang = 'ja';
@@ -118,9 +119,15 @@
 
   function renderDynamic() {
     var g = couple.groom || {}, b = couple.bride || {};
-    text('.js-groom-first', g.first || ''); text('.js-bride-first', b.first || '');
-    text('.js-groom-kanji', t(g.kanji, g.zh) || ''); text('.js-bride-kanji', t(b.kanji, b.zh) || '');
-    text('.js-groom-roman', g.roman || ''); text('.js-bride-roman', b.roman || '');
+    var groomName = t(g.kanji, g.zh) || '';
+    var brideName = t(b.kanji, b.zh) || '';
+    text('.js-groom-first, .js-groom-kanji', groomName);
+    text('.js-bride-first, .js-bride-kanji', brideName);
+    // Page title and share title use the same exact name spellings as the visible page.
+    var pageTitle = groomName + '\u30fb' + brideName + t(' \u7d50\u5a5a\u5f0f\u306e\u3054\u6848\u5185', ' \u5a5a\u793c\u8bf7\u67ec');
+    document.title = pageTitle;
+    var shareTitle = document.querySelector('meta[property="og:title"]');
+    if (shareTitle) shareTitle.setAttribute('content', pageTitle);
     $$('.js-groom-kana').forEach(function (el) { el.textContent = g.kana || ''; el.hidden = !g.kana || lang === 'zh'; });
     $$('.js-bride-kana').forEach(function (el) { el.textContent = b.kana || ''; el.hidden = !b.kana || lang === 'zh'; });
 
@@ -132,7 +139,7 @@
     // 首屏日期
     var p = parseYmd(ev.date);
     text('.js-hero-date', p ? p.y + '.' + pad(p.m) + '.' + pad(p.d) + ' ' + WD_EN[p.wd] : '◯◯◯◯.◯◯.◯◯');
-    text('.js-hero-place', venue.name || '');
+    text('.js-hero-place', t(venue.name, venue.nameEn || 'CONRAD TOKYO') || '');
     $$('.js-hero-place').forEach(function (el) { el.hidden = !venue.name; });
 
     // 落款年月
@@ -150,8 +157,8 @@
     renderFusen();
     var rows = [
       [t('受付', '签到'), ev.receptionTime],
-      [t('挙式', '仪式'), showCeremony ? ev.ceremonyTime : '', ev.ceremonyPlace],
-      [t('披露宴', '婚宴'), ev.partyTime, ev.partyPlace],
+      [t('挙式', '仪式'), showCeremony ? ev.ceremonyTime : '', t(ev.ceremonyPlace, ev.ceremonyPlace === '1階 チャペル' ? '1层 教堂' : ev.ceremonyPlace)],
+      [t('披露宴', '婚宴'), ev.partyTime, t(ev.partyPlace, ev.partyPlace === '1階 浜離宮' ? '1层 浜离宫厅' : ev.partyPlace)],
     ];
     if (rows.some(function (r) { return r[1]; }) && ev.endTime) rows.push([t('お開き（予定）', '预计结束'), ev.endTime]);
     var anyTime = rows.some(function (r) { return r[1]; });
@@ -168,7 +175,7 @@
     }
 
     // 会场
-    text('.js-venue-name', venue.name || t('会場名 ◯◯◯◯', '会场名 ◯◯◯◯'));
+    text('.js-venue-name', t(venue.name, venue.nameZh || venue.nameEn || venue.name) || '');
     var addr = [venue.zip ? '〒' + venue.zip : '', venue.address || ''].filter(Boolean).join(' ');
     $$('.js-venue-addr').forEach(function (el) { el.textContent = addr; el.hidden = !addr; });
     $$('.js-venue-tel').forEach(function (el) {
@@ -179,7 +186,7 @@
         el.appendChild(a);
       }
     });
-    $$('.js-venue-access').forEach(function (el) { el.textContent = venue.access || ''; el.hidden = !venue.access; });
+    $$('.js-venue-access').forEach(function (el) { el.textContent = t(venue.access, venue.accessZh || venue.access) || ''; el.hidden = !venue.access; });
 
     var mapQ = venue.mapQuery || [venue.name, venue.address].filter(Boolean).join(' ');
     var mapBox = $('.js-map'), mapLink = $('.js-map-link'), urlLink = $('.js-venue-url');
@@ -235,8 +242,8 @@
 
     // 回执截止
     var dp = parseYmd(ev.rsvpDeadline);
-    text('.js-deadline-ja', (dp ? dp.m + '月' + dp.d + '日（' + WD_JA[dp.wd] + '）' : '◯月◯日') + 'までに ');
-    text('.js-deadline-zh', '在 ' + (dp ? dp.m + '月' + dp.d + '日（' + WD_ZH[dp.wd] + '）' : '◯月◯日') + ' 之前');
+    text('.js-deadline-ja', dp ? dp.y + '年' + dp.m + '月' + dp.d + '日（' + WD_JA[dp.wd] + '）' : '');
+    text('.js-deadline-zh', dp ? dp.y + '年' + dp.m + '月' + dp.d + '日（' + WD_ZH[dp.wd] + '）' : '');
 
     renderCalendar();
   }
@@ -264,22 +271,25 @@
     $('.js-cal-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   }
 
-  /* ---------- 倒计时 ---------- */
+  /* ---------- Calendar-day countdown, always Asia/Tokyo ---------- */
   (function () {
-    var sec = $('.js-countdown');
-    if (!sec || !startAt) return;
+    var sec = $('.js-countdown'), date = parseYmd(ev.date);
+    if (!sec || !date) return;
     sec.hidden = false;
-    var grid = $('.countdown__grid', sec), done = $('.js-cd-done', sec);
+    var targetDay = Date.UTC(date.y, date.m - 1, date.d);
     function tick() {
-      var diff = Math.floor((startAt.getTime() - Date.now()) / 1000);
-      if (diff <= 0) { grid.hidden = true; done.hidden = false; return false; }
-      $('.js-cd-d').textContent = Math.floor(diff / 86400);
-      $('.js-cd-h').textContent = pad(Math.floor(diff % 86400 / 3600));
-      $('.js-cd-m').textContent = pad(Math.floor(diff % 3600 / 60));
-      $('.js-cd-s').textContent = pad(diff % 60);
-      return true;
+      var now = new Date(Date.now() + 9 * 3600000);
+      var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      var days = Math.round((targetDay - today) / 86400000);
+      $('.countdown__grid',sec).hidden = days <= 0;
+      var done = $('.js-cd-done',sec);
+      done.hidden = days > 0;
+      $('.js-cd-d',sec).textContent = Math.max(0,days);
+      done.querySelector('.t-ja').textContent = days === 0 ? 'いよいよ当日です' : '温かな祝福をありがとうございました';
+      done.querySelector('.t-zh').textContent = days === 0 ? '今日相聚' : '感谢您的温暖祝福';
     }
-    if (tick()) var timer = setInterval(function () { if (!tick()) clearInterval(timer); }, 1000);
+    tick(); setInterval(tick,60000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
   })();
 
   /* ---------- 滚动出现 ---------- */
@@ -298,7 +308,7 @@
   var MAX_COMPANIONS = 5;
   var lastData = null;
   var TYPES = [
-    { v: 'adult', ja: '大人', zh: '大人' },
+    { v: 'adult', ja: '大人', zh: '成人' },
     { v: 'child', ja: 'お子様', zh: '儿童' },
     { v: 'infant', ja: '乳幼児', zh: '婴幼儿' },
   ];
@@ -322,13 +332,15 @@
     if (!companionsBox) return;
     var rows = $$('.companions__row', companionsBox);
     rows.forEach(function (row) {
-      $('.companions__name', row).placeholder = t('お連れ様のお名前', '同行的人的姓名');
-      $('.companions__name', row).setAttribute('aria-label', t('お連れ様のお名前', '同行的人的姓名'));
+      $('.companions__name', row).placeholder = t('ご同伴者様のお名前', '同行宾客姓名');
+      $('.companions__name', row).maxLength = 80;
+      $('.companions__name', row).setAttribute('aria-label', t('ご同伴者様のお名前', '同行宾客姓名'));
       $('.companions__type', row).setAttribute('aria-label', t('区分', '类别'));
       $$('option', row).forEach(function (op, i) { op.textContent = t(TYPES[i].ja, TYPES[i].zh); });
       $('.companions__remove', row).textContent = t('削除', '删除');
     });
     if (addBtn) addBtn.hidden = rows.length >= MAX_COMPANIONS;
+    text('.js-party-size', String(1 + rows.length));
   }
 
   function attendance() { var c = $('input[name="attendance"]:checked', form); return c ? c.value : ''; }
@@ -336,6 +348,19 @@
     var a = attendance();
     show($('.js-attend-only'), a === 'attend');
     show($('.js-absent-only'), a === 'absent');
+    syncAllergy();
+  }
+
+  function syncAllergy() {
+    var present = attendance() === 'attend';
+    var selected = $('input[name="allergy_status"]:checked',form);
+    var yes = present && selected && selected.value === 'yes';
+    show($('.js-allergy-detail'),yes);
+    $$('input[name="allergy_status"]',form).forEach(function(el){el.required=present;el.disabled=!present;});
+    form.elements.allergy.required=!!yes;
+    form.elements.allergy.disabled=!yes;
+    if(!yes) setError('allergy_detail',false);
+    if(!present) setError('allergy_status',false);
   }
 
   function collect() {
@@ -351,7 +376,8 @@
       last_kana: val('last_kana'), first_kana: val('first_kana'),
       email: val('email'),
       companions: companions,
-      allergy: attend ? val('allergy') : '',
+      allergyStatus: attend ? val('allergy_status') : '',
+      allergyDetail: attend && val('allergy_status') === 'yes' ? val('allergy') : '',
       message: val('message'),
       lang: lang,
       website: val('website'),
@@ -360,7 +386,11 @@
 
   function setError(key, on) {
     var el = $('.js-err[data-for="' + key + '"]', form);
-    if (el) el.hidden = !on;
+    if (el) {
+      el.hidden = !on;
+      var group = el.closest('.form__group') || el.parentElement;
+      if(group) $$('input,textarea,select',group).forEach(function(input){ input.setAttribute('aria-invalid',String(on)); });
+    }
   }
   function validate(d) {
     var bad = [];
@@ -369,6 +399,12 @@
     check('side', !!d.side, 'input[name="side"]');
     check('name', !!(d.last_name && d.first_name), d.last_name ? 'input[name="first_name"]' : 'input[name="last_name"]');
     check('email', !d.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email), 'input[name="email"]');
+    if (d.attendance === 'attend') {
+      check('companions', $$('.companions__name', companionsBox).every(function(el){return !!el.value.trim();}), '.companions__name');
+      check('allergy_status', d.allergyStatus === 'none' || d.allergyStatus === 'yes', 'input[name="allergy_status"]');
+      check('allergy_detail', d.allergyStatus !== 'yes' || !!d.allergyDetail, 'textarea[name="allergy"]');
+    } else { ['companions','allergy_status','allergy_detail'].forEach(function(k){setError(k,false);}); }
+
     if (bad.length) {
       var first = $(bad[0], form);
       if (first) { first.focus({ preventScroll: true }); (first.closest('.form__group') || first).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -383,17 +419,18 @@
     var none = t('（なし）', '（无）');
     var rows = [
       [t('ご出欠', '是否出席'), d.attendance === 'attend' ? t('ご出席', '出席') : t('ご欠席', '缺席')],
-      [t('ゲスト', '哪一方宾客'), d.side === 'groom' ? t('新郎ゲスト', '新郎方') : t('新婦ゲスト', '新娘方')],
+      [t('ご招待の区分', '宾客关系'), d.side === 'groom' ? t('新郎ゲスト', '新郎方') : t('新婦ゲスト', '新娘方')],
       [t('お名前', '姓名'), d.last_name + ' ' + d.first_name],
     ];
     if (d.last_kana || d.first_kana) rows.push([t('ふりがな', '读音'), (d.last_kana + ' ' + d.first_kana).trim()]);
     if (d.email) rows.push([t('メールアドレス', '邮箱'), d.email]);
     if (d.attendance === 'attend') {
-      rows.push([t('お連れ様', '同行的人'), d.companions.length
+      rows.push([t('ご出席人数', '出席人数'), (1 + d.companions.length) + t('名（ご本人様を含む）','位（含本人）')]);
+      rows.push([t('ご同伴者様', '同行宾客'), d.companions.length
         ? d.companions.map(function (c) { return c.name + '（' + typeLabel(c.type) + '）'; }).join('\n') : none]);
-      rows.push([t('アレルギー・苦手な食材', '过敏或忌口'), d.allergy || none]);
+      rows.push([t('食物アレルギー', '食物过敏'), d.allergyStatus === 'yes' ? t('あり','有') + '\n' + d.allergyDetail : t('なし（ご本人様・ご同伴者様を確認済み）','无（已确认本人及同行宾客）')]);
     }
-    rows.push([t('メッセージ', '留言'), d.message || none]);
+    rows.push([t('お祝いのメッセージ', '祝福留言'), d.message || none]);
     rows.forEach(function (r) {
       var dt = document.createElement('dt'); dt.textContent = r[0];
       var dd = document.createElement('dd'); dd.textContent = r[1];
@@ -411,6 +448,9 @@
     if (sheet) sheet.scrollTop = 0;
     if (el !== form) el.focus({ preventScroll: true });
   }
+  function setBackgroundInert(on) {
+    $$('main,.footer,.lang,.js-dock,.js-music').forEach(function(el){el.inert=on;});
+  }
   function openSheet(opener) {
     if (!sheet) return;
     sheetOpener = opener || null;
@@ -418,16 +458,20 @@
     sheet.hidden = false;
     root.classList.add('is-sheet');
     sheet.scrollTop = 0;
+    var first=$('input[name="attendance"]',form);if(first)first.focus({preventScroll:true});
+    setBackgroundInert(true);
   }
   function closeSheet() {
     if (!sheet || sheet.hidden) return;
     sheet.hidden = true;
     root.classList.remove('is-sheet');
+    setBackgroundInert(false);
     if (sheetOpener && sheetOpener.focus) sheetOpener.focus({ preventScroll: true });
   }
 
   /* 记住这台设备已经回答过，页面上显示「已回答」 */
   function readAnswered() {
+    if(isDemo) return null;
     try { return JSON.parse(localStorage.getItem('invite_rsvp_answered') || 'null'); } catch (e) { return null; }
   }
   function renderAnswered() {
@@ -445,7 +489,7 @@
 
   /* 回执走两条路（双保险）：① 存进名单页的数据库 ② 发邮件到新人指定的邮箱。
      任何一条成功，客人就看到「已收到」；两条都失败才提示重试。 */
-  var notifyCfg = cfg.notify || {};
+  var notifyCfg = isDemo ? {} : (cfg.notify || {});
 
   function saveToList(body) {
     if (rsvpCfg.type === 'supabase') {
@@ -460,15 +504,8 @@
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) { if (!j || j.ok !== true) throw new Error('rejected'); });
     }
-    // 演示模式：只存在这台设备里
-    return new Promise(function (resolve) {
-      try {
-        var all = JSON.parse(localStorage.getItem('invite_demo_rsvp') || '[]');
-        all.push(Object.assign({ at: new Date().toISOString() }, body));
-        localStorage.setItem('invite_demo_rsvp', JSON.stringify(all));
-      } catch (e) {}
-      setTimeout(resolve, 500);
-    });
+    // Local preview: do not send or persist guest data.
+    return new Promise(function(resolve){setTimeout(resolve,250);});
   }
 
   function mailEnabled() { return notifyCfg.type === 'formsubmit' && !!notifyCfg.id; }
@@ -489,7 +526,7 @@
       '读音': ((body.last_kana || '') + ' ' + (body.first_kana || '')).trim() || '（未填）',
       '出席人数': String(body.party_size),
       '同行的人': (body.companions || []).map(function (c) { return c.name + '（' + (TYPE[c.type] || '') + '）'; }).join('、') || '（无）',
-      '过敏/忌口': body.allergy || '（无）',
+      '食物过敏': body.allergy || '（无）',
       '留言': body.message || '（无）',
       '提交时间（日本）': now,
       '名单页': savedOk ? '已同时保存到名单页' : '【注意】这一条没有存进名单页，请以这封邮件为准',
@@ -507,6 +544,11 @@
       .then(function () { clearTimeout(timer); }, function (e) { clearTimeout(timer); throw e; });
   }
 
+  function allergySummary(d) {
+    if(d.attendance !== 'attend') return '';
+    var value = d.allergyStatus === 'yes' ? '食物アレルギー / 食物过敏：あり / 有\n' + d.allergyDetail : '食物アレルギー / 食物过敏：なし / 无（全員確認済み / 已确认全体出席者）';
+    return value;
+  }
   function send(d) {
     var body = {
       attendance: d.attendance, side: d.side,
@@ -514,7 +556,7 @@
       last_kana: d.last_kana, first_kana: d.first_kana,
       email: d.email, companions: d.companions,
       party_size: d.attendance === 'attend' ? 1 + d.companions.length : 0,
-      allergy: d.allergy, message: d.message, lang: d.lang,
+      allergy: allergySummary(d), message: d.message, lang: d.lang,
     };
     if (d.website) return Promise.resolve();            // 机器人填了隐藏栏：假装成功，不保存
     var savedOk = false;
@@ -533,6 +575,9 @@
     ['last_name', 'first_name'].forEach(function (n) { form.elements[n].addEventListener('input', function () { setError('name', false); }); });
     form.elements.email.addEventListener('input', function () { setError('email', false); });
     addBtn.addEventListener('click', addCompanion);
+    $$('input[name="allergy_status"]',form).forEach(function(r){r.addEventListener('change',function(){syncAllergy();setError('allergy_status',false);});});
+    form.elements.allergy.addEventListener('input',function(){setError('allergy_detail',false);});
+    companionsBox.addEventListener('input',function(){setError('companions',false);});
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -552,8 +597,15 @@
       send(lastData).then(function () {
         show($('.js-done-attend'), lastData.attendance === 'attend');
         show($('.js-done-absent'), lastData.attendance !== 'attend');
-        try { localStorage.setItem('invite_rsvp_answered', JSON.stringify({ attendance: lastData.attendance, at: new Date().toISOString() })); } catch (e) {}
+        if (!isDemo) try { localStorage.setItem('invite_rsvp_answered', JSON.stringify({ attendance: lastData.attendance, at: new Date().toISOString() })); } catch (e) {}
         renderAnswered();
+        if (isDemo) {
+          $$('.done__title .t-ja').forEach(function(el){el.textContent='プレビュー完了（未送信）';});
+          $$('.done__title .t-zh').forEach(function(el){el.textContent='预览完成 · 未提交';});
+          $$('.done__text .t-ja').forEach(function(el){el.textContent='入力内容は送信・保存されていません。';});
+          $$('.done__text .t-zh').forEach(function(el){el.textContent='填写内容未发送，也未保存。';});
+          $('.done__note').hidden=true;
+        }
         goto(doneEl);
       }).catch(function () {
         show($('.js-send-error'), true);
@@ -563,7 +615,15 @@
 
     $$('.js-open-rsvp').forEach(function (b) { b.addEventListener('click', function () { openSheet(b); }); });
     $$('.js-sheet-close').forEach(function (b) { b.addEventListener('click', closeSheet); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSheet();
+      if (e.key === 'Tab' && !sheet.hidden) {
+        var focusable=$$('button,input,textarea,select,a[href]',sheet).filter(function(el){return !el.disabled&&el.getClientRects().length;});
+        var first=focusable[0],last=focusable[focusable.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
   }
 
   /* ---------- 专属链接：?sei=山田&mei=太郎&side=bride ---------- */
@@ -581,44 +641,65 @@
 
   /* ---------- 音乐 ---------- */
   var audio = $('.js-audio'), musicBtn = $('.js-music');
-  var hasMusic = !!(audio && cfg.music !== false);
-  function setMusic(on) {
-    if (!hasMusic) return;
-    if (on) {
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { musicBtn.setAttribute('aria-pressed', 'false'); });
-    } else { audio.pause(); }
-    musicBtn.setAttribute('aria-pressed', String(on));
-  }
+  var sound = window.InvitationSoundtrack;
+  var hasMusic = !!(audio && cfg.music !== false && sound && sound.available);
+  function setMusic(on) { if (hasMusic) sound.setPlaying(on); }
   if (hasMusic) {
-    audio.volume = 0.5;
-    audio.addEventListener('error', function () { musicBtn.hidden = true; hasMusic = false; });
-    musicBtn.addEventListener('click', function () { setMusic(audio.paused); });
-    // 切到别的应用或锁屏时自动停，回来不自动响
-    document.addEventListener('visibilitychange', function () { if (document.hidden && !audio.paused) setMusic(false); });
+    musicBtn.addEventListener('click', function () { sound.toggle(); });
   } else {
     $$('.js-open-music-wrap').forEach(function (el) { el.hidden = true; });
   }
 
-  /* ---------- 开封首屏：一个按钮打开；下面的开关决定要不要音乐 ---------- */
+  /* ---------- Open the paper envelope, then reveal the invitation ---------- */
   (function () {
-    var intro = $('.js-intro');
+    var intro = $('.js-intro'), opened = false, revealTimer, leaving = false;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     function afterOpen() {
       if (musicBtn && hasMusic) musicBtn.hidden = false;
       if (dock) dock.hidden = false;
     }
     if (!intro) { afterOpen(); return; }
-    function openInvite() {
-      var sw = $('.js-open-music', intro);
+    function finishOpen() {
+      clearTimeout(revealTimer);
+      intro.hidden = true;
       root.classList.remove('is-intro');
-      intro.classList.add('is-leaving');
+      intro.removeAttribute('aria-busy');
       afterOpen();
-      if (hasMusic && sw && sw.checked) setMusic(true);
-      setTimeout(function () { intro.hidden = true; }, 1200);
+      var mainHead=$('.folio-prologue');
+      if(mainHead)mainHead.focus({preventScroll:true});
+      window.dispatchEvent(new Event('invitation-opened'));
     }
-    if (params.get('intro') === '0' || params.get('rsvp') === '1') { intro.hidden = true; afterOpen(); return; }
+    function openInvite(skip) {
+      if(opened){if(skip)finishOpen();return;}
+      opened=true;
+      var sw=$('.js-open-music',intro);
+      if(hasMusic && sw && sw.checked) setMusic(true);
+      intro.setAttribute('aria-busy','true');
+      $$('.js-open,.js-skip-intro',intro).forEach(function(b){b.disabled=true;});
+      if(skip || reduce.matches) { finishOpen(); return; }
+      intro.classList.add('is-opening');
+      revealTimer=setTimeout(function(){
+        intro.classList.add('is-card-ready');
+        intro.removeAttribute('aria-busy');
+        var next=$('.js-continue-intro',intro);next.hidden=false;next.focus({preventScroll:true});
+      },1550);
+    }
+    if(params.get('intro')==='0'||params.get('rsvp')==='1'){intro.hidden=true;afterOpen();return;}
     root.classList.add('is-intro');
-    $$('.js-open', intro).forEach(function (b) { b.addEventListener('click', openInvite); });
+    $$('.js-open',intro).forEach(function(b){b.addEventListener('click',function(){openInvite(false);});});
+    $$('.js-skip-intro',intro).forEach(function(b){b.addEventListener('click',function(){openInvite(true);});});
+    $('.js-continue-intro',intro).addEventListener('click',function(){if(leaving)return;leaving=true;intro.classList.add('is-leaving');setTimeout(finishOpen,450);});
+    document.addEventListener('keydown',function(e){
+      if(intro.hidden)return;
+      if(e.key==='Escape'){openInvite(true);return;}
+      if(e.key==='Tab'){
+        var available=$$('.lang .js-lang,.js-intro button,.js-intro input').filter(function(el){return !el.disabled&&el.getClientRects().length;});
+        if(!available.length)return;
+        var first=available[0],last=available[available.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
   })();
 
   /* ---------- 启动 ---------- */
