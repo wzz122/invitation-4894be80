@@ -116,6 +116,14 @@
   /* ---------- 把配置填进页面 ---------- */
   function text(sel, value) { $$(sel).forEach(function (el) { el.textContent = value; }); }
   function show(el, on) { if (el) el.hidden = !on; }
+  /* 客人在中国大陆吗：看手机时区（和音乐那边同一个判断）；网址加 ?cn=1 / ?cn=0 可以强制，方便测试 */
+  function inMainland() {
+    if (/[?&]cn=1\b/.test(location.search)) return true;
+    if (/[?&]cn=0\b/.test(location.search)) return false;
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(tz);
+  }
 
   function renderDynamic() {
     var g = couple.groom || {}, b = couple.bride || {};
@@ -190,8 +198,10 @@
 
     var mapQ = venue.mapQuery || [venue.name, venue.address].filter(Boolean).join(' ');
     var mapBox = $('.js-map'), mapLink = $('.js-map-link'), urlLink = $('.js-venue-url');
-    show(mapBox, !!mapQ); show(mapLink, !!mapQ); show(urlLink, !!venue.url);
-    if (mapQ) {
+    // 中国大陆打不开谷歌地图（只会是一块空白）：那边的客人只看地址和下面的官方步行指引图
+    var gmap = !!mapQ && !inMainland();
+    show(mapBox, gmap); show(mapLink, gmap); show(urlLink, !!venue.url);
+    if (gmap) {
       var src = 'https://www.google.com/maps?q=' + encodeURIComponent(mapQ) + '&output=embed&hl=' + (lang === 'zh' ? 'zh-CN' : 'ja');
       var frame = $('iframe', mapBox);
       if (!frame) {
@@ -259,6 +269,7 @@
     var g = couple.groom || {}, b = couple.bride || {};
     var title = t((g.kanji || '') + '・' + (b.kanji || '') + ' 結婚式', (g.zh || '') + ' & ' + (b.zh || '') + ' 婚礼');
     var where = [venue.name, venue.address].filter(Boolean).join(' ');
+    show($('.js-cal-google'), !inMainland()); // 谷歌日历在中国大陆打不开，那边只留「添加至手机日历」
     $('.js-cal-google').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
       '&text=' + encodeURIComponent(title) +
       '&dates=' + fmt(startAt) + '/' + fmt(endAt) +
