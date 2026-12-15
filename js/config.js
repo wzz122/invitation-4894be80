@@ -130,12 +130,16 @@ window.INVITE_SAMPLE = {
 //   原来那个 VEVO 视频（bxlLAdXypCY）只在美国、加拿大能播，日本客人打不开，所以换成官方频道的音源版。
 // bilibiliId：B 站网址 /video/ 后面那串 BV 号，给中国大陆的客人用（大陆打不开 YouTube）。
 //   网易云音乐上这首是会员歌、不能外链；B 站这个是网友 2020 年上传的完整版（3:55，带中英字幕）。
-//   如果哪天被删了，换成 BV1yu4y1H7W8（同一首，3:53）。
+//   bilibiliAid / bilibiliCid 也要填：iPhone 上的 B 站播放器缺这两个编号就放不出来（只显示「非常抱歉」）。
+//   查编号：打开 https://api.bilibili.com/x/web-interface/view?bvid=BV号 ，看 data.aid 和 data.cid。
+//   如果哪天被删了，换成 BV1yu4y1H7W8（同一首，3:53；aid 919794764，cid 1369764509）。
 window.INVITE.musicTrack = {
   title: 'Life Is Beautiful',
   artist: 'The Afters',
   youtubeId: 'X_obUaV2-kI',
   bilibiliId: 'BV1nD4y1S7Dq',
+  bilibiliAid: '711241765',
+  bilibiliCid: '209102927',
   src: ''
 };
 window.INVITE.musicPreview = false;

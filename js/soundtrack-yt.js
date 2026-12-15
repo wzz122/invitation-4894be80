@@ -105,8 +105,11 @@
     render();
   }
   function biliSrc() {
-    return 'https://player.bilibili.com/player.html?isOutside=true&bvid=' + encodeURIComponent(bvid) +
-      '&p=1&page=1&autoplay=1&danmaku=0&high_quality=0';
+    // iPhone 上必须同时带 aid 和 cid，只给 bvid 会显示「非常抱歉…无法正常播放」
+    var q = 'bvid=' + encodeURIComponent(bvid);
+    if (track.bilibiliAid) q = 'aid=' + encodeURIComponent(track.bilibiliAid) + '&' + q;
+    if (track.bilibiliCid) q += '&cid=' + encodeURIComponent(track.bilibiliCid);
+    return 'https://player.bilibili.com/player.html?' + q + '&p=1&autoplay=1&danmaku=0';
   }
   function biliStart(fromButton) {
     var box = document.getElementById('soundtrack-player');
