@@ -125,12 +125,13 @@ window.INVITE_SAMPLE = {
   },
 };
 
-// V8 soundtrack. Keep src empty until the correct audio is supplied.
-// Example: src: 'audio/life-is-beautiful-the-afters.mp3'
+// 背景音乐：用 YouTube 官方嵌入播放器播放乐队官方频道的音源，网站里不放音频文件。
+// 换歌只改 youtubeId（YouTube 网址 watch?v= 后面那串）。注意先确认那个视频在日本能播放、允许嵌入。
+// 原来那个 VEVO 视频（bxlLAdXypCY）只在美国、加拿大能播，日本客人打不开，所以换成官方频道的音源版。
 window.INVITE.musicTrack = {
   title: 'Life Is Beautiful',
   artist: 'The Afters',
-  src: '',
-  officialUrl: 'https://www.youtube.com/watch?v=bxlLAdXypCY'
+  youtubeId: 'X_obUaV2-kI',
+  src: ''
 };
 window.INVITE.musicPreview = false;

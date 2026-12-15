@@ -19,7 +19,7 @@
 <link href="css/base.css" rel="stylesheet"/>
 <link href="css/style.css" rel="stylesheet"/>
 <link href="css/refinement.css" rel="stylesheet"/><link href="css/seasons-v7.css" rel="stylesheet"/><link href="css/seasons-v8.css" rel="stylesheet"/><link href="css/paper-names-v10.css" rel="stylesheet"/>
-<link href="css/invitation-v11.css" rel="stylesheet"/><link href="css/final-v12.css" rel="stylesheet"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/></head>
+<link href="css/invitation-v11.css" rel="stylesheet"/><link href="css/final-v12.css" rel="stylesheet"/><link href="css/soundtrack-yt.css" rel="stylesheet"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/></head>
 <body>
 <!-- 言語切替（日本語 / 中文） -->
 <nav aria-label="Language" class="lang">
@@ -48,7 +48,7 @@
 <div class="envelope-details"><p class="intro__date js-hero-date"></p><p class="intro__place js-hero-place"></p></div>
 <div class="intro__actions">
 <button class="btn btn--primary intro__open js-open" type="button"><span class="t-ja">招待状をひらく</span><span class="t-zh">启封请柬</span></button>
-<label class="intro__music js-open-music-wrap" hidden=""><input class="js-open-music" type="checkbox"/><span aria-hidden="true" class="intro__music-box"></span><span class="intro__music-text"><span class="t-ja">音楽とともにひらく</span><span class="t-zh">伴随音乐打开</span></span></label>
+<label class="intro__music js-open-music-wrap" hidden=""><input checked="" class="js-open-music" type="checkbox"/><span aria-hidden="true" class="intro__music-box"></span><span class="intro__music-text"><span class="t-ja">音楽とともにひらく</span><span class="t-zh">伴随音乐打开</span></span></label>
 <button class="envelope-skip js-skip-intro" type="button"><span class="t-ja">演出をスキップして読む</span><span class="t-zh">跳过动效，直接阅读</span></button>
 </div><button class="btn btn--primary intro__open js-continue-intro" hidden="" type="button"><span class="t-ja">招待状を読む</span><span class="t-zh">继续阅读请帖</span></button>
 </div></div>
@@ -423,15 +423,7 @@
 <span class="when-answered"><span class="t-ja">✓ 回答済み</span><span class="t-zh">✓ 已回复</span></span>
 </button>
 </nav>
-<dialog aria-labelledby="soundtrack-title" class="soundtrack-dialog" id="soundtrack-dialog">
-<button aria-label="Close" class="soundtrack-close" type="button">×</button>
-<p class="soundtrack-overline">SOUNDTRACK</p>
-<h2 id="soundtrack-title">Life Is Beautiful</h2><p class="soundtrack-artist">The Afters</p>
-<p class="soundtrack-status" role="status"></p>
-<button class="btn btn--primary soundtrack-play" hidden="" type="button"></button>
-<div class="soundtrack-local" hidden=""><label for="soundtrack-file">LOCAL PREVIEW</label><input accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/flac,audio/*" id="soundtrack-file" type="file"/><p class="soundtrack-local-note"></p></div>
-<a class="soundtrack-official" href="https://www.youtube.com/watch?v=bxlLAdXypCY" rel="noopener noreferrer" target="_blank"></a>
-</dialog><script src="js/config.js"></script>
-<script src="js/soundtrack-v8.js"></script><script src="js/app.js"></script>
+<script src="js/config.js"></script>
+<script src="js/soundtrack-yt.js"></script><script src="js/app.js"></script>
 <dialog aria-label="Photograph" class="photo-viewer"><button aria-label="Close photograph" class="photo-viewer__close" type="button">×</button><img alt="" class="photo-viewer__img"/><p class="photo-viewer__caption"></p></dialog><script src="js/refinement.js"></script><script src="js/seasons-v7.js"></script><script src="js/seasons-v8.js"></script><script src="js/polish-v11.js"></script></body>
 </html>
