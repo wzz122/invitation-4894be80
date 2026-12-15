@@ -1,8 +1,9 @@
 /*
  * 背景音乐：The Afters「Life Is Beautiful」
- * 不在网站里放音频文件（商业歌曲有版权），而是用 YouTube 官方嵌入播放器播放乐队官方频道的音源。
- * 页面底部有一个看得见的播放器；封面「音楽とともにひらく」勾选框和左上角 ♪ 按钮都控制同一个播放器。
- * 某些手机浏览器不允许网页替客人按播放：这时 ♪ 会把页面带到底部播放器，客人直接点它就能听。
+ * 不在网站里放音频文件（商业歌曲有版权），用 YouTube 官方嵌入播放器播放乐队官方频道的音源。
+ * 播放器平时放在屏幕外面，客人看不到；封面「音楽とともにひらく」勾选框和左上角 ♪ 按钮控制它。
+ * 某些手机浏览器不允许网页替客人按播放：这时客人点 ♪，屏幕中间临时弹出小播放框，
+ * 点 ▶ 就开始放，开始后小框自动收起。
  * 对外接口和旧版一样：window.InvitationSoundtrack = { available, setPlaying, toggle, open }
  */
 (function () {
@@ -12,12 +13,12 @@
   var root = document.documentElement;
   var btn = document.querySelector('.js-music');
   var wrap = document.querySelector('.js-open-music-wrap'), sw = document.querySelector('.js-open-music');
-  var footer = document.querySelector('.footer');
-  var available = cfg.music !== false && !!vid && !!footer;
+  var available = cfg.music !== false && !!vid;
 
   var player = null, ready = false, failed = false;
-  var playing = false, wantPlay = false, blocked = false, fadeIn = false;
-  var checkTimer = null, fadeTimer = null, failTimer = null, box = null;
+  var playing = false, wantPlay = false, blocked = false, fadeIn = false, sheetOnFail = false;
+  var checkTimer = null, fadeTimer = null, failTimer = null, closeTimer = null;
+  var sheet = null, lastFocus = null;
   var VOLUME = 80;
 
   function render() {
@@ -26,50 +27,55 @@
     btn.setAttribute('title', 'Life Is Beautiful - The Afters');
   }
 
-  /* ---- 页面底部的「MUSIC」播放器（取代原来的🔗链接） ---- */
-  function buildBox() {
-    box = document.createElement('section');
-    box.className = 'soundtrack';
-    box.id = 'soundtrack';
-    box.setAttribute('aria-label', 'Music');
-    box.innerHTML =
-      '<p class="soundtrack__over">MUSIC</p>' +
-      '<p class="soundtrack__title">Life Is Beautiful</p>' +
-      '<p class="soundtrack__artist">The Afters</p>' +
-      '<div class="soundtrack__frame"><div id="soundtrack-player"></div></div>' +
-      '<p class="soundtrack__note">' +
-        '<span class="t-ja">音楽が流れないときは上の再生ボタンを押してください</span>' +
-        '<span class="t-zh">如果音乐没有自动播放，请点上面的播放键</span>' +
-      '</p>' +
-      '<p class="soundtrack__fallback" hidden>' +
-        '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="t-ja">YouTubeで聴く</span><span class="t-zh">在 YouTube 收听</span></a>' +
-      '</p>';
-    var langs = footer.querySelector('.footer-languages');
-    footer.insertBefore(box, langs || null);
+  /* ---- 平时藏在屏幕外的播放器；只有浏览器拦住自动播放时才弹出来 ---- */
+  function buildSheet() {
+    sheet = document.createElement('div');
+    sheet.className = 'bgm-sheet';
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.inert = true;
+    sheet.innerHTML =
+      '<div class="bgm-sheet__card" role="dialog" aria-modal="true" aria-label="Music">' +
+        '<p class="bgm-sheet__title">Life Is Beautiful<span>The Afters</span></p>' +
+        '<div class="bgm-sheet__frame"><div id="soundtrack-player"></div></div>' +
+        '<p class="bgm-sheet__note"><span class="t-ja">▶ を押すと音楽が流れます</span><span class="t-zh">点 ▶ 即可播放音乐</span></p>' +
+        '<button class="bgm-sheet__close" type="button"><span class="t-ja">閉じる</span><span class="t-zh">关闭</span></button>' +
+      '</div>';
+    document.body.appendChild(sheet);
+    sheet.querySelector('.bgm-sheet__close').addEventListener('click', closeSheet);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet(); });
+  }
+  function openSheet() {
+    if (!sheet || failed) return;
+    clearTimeout(closeTimer);
+    lastFocus = document.activeElement;
+    sheet.inert = false;
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet.classList.add('is-open');
+    var c = sheet.querySelector('.bgm-sheet__close');
+    if (c) c.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheet || !sheet.classList.contains('is-open')) return;
+    clearTimeout(closeTimer);
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.inert = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
-  /* YouTube 打不开（例如在中国大陆、网络被挡）时：藏起 ♪ 和勾选框，底部只留一个文字链接 */
+  /* YouTube 打不开（例如在中国大陆）时：藏起 ♪ 和勾选框，页面其他部分照常 */
   function fail() {
     if (ready) return;
     failed = true;
     root.classList.add('no-music');
     if (wrap) wrap.hidden = true;
-    if (box) {
-      box.querySelector('.soundtrack__frame').hidden = true;
-      box.querySelector('.soundtrack__note').hidden = true;
-      box.querySelector('.soundtrack__fallback').hidden = false;
-    }
+    closeSheet();
   }
   function recover() {
     failed = false;
     root.classList.remove('no-music');
     if (wrap) wrap.hidden = false;
-    if (box) {
-      box.querySelector('.soundtrack__frame').hidden = false;
-      box.querySelector('.soundtrack__note').hidden = false;
-      box.querySelector('.soundtrack__fallback').hidden = true;
-    }
   }
 
   function loadApi() {
@@ -102,7 +108,7 @@
           if (failed) recover();
           var frame = player.getIframe && player.getIframe();
           if (frame) frame.setAttribute('title', 'Life Is Beautiful - The Afters');
-          if (wantPlay) startPlay();
+          if (wantPlay) startPlay(false);
         },
         onStateChange: onState,
         onError: function () { if (!ready) { clearTimeout(failTimer); fail(); } }
@@ -113,9 +119,11 @@
   function onState(e) {
     var S = window.YT.PlayerState;
     if (e.data === S.PLAYING) {
-      playing = true; blocked = false; wantPlay = true;
+      playing = true; blocked = false; wantPlay = true; sheetOnFail = false;
       clearTimeout(checkTimer);
       if (fadeIn) startFade(); else safeVolume(VOLUME);
+      // 客人在弹出框里点了 ▶：开始放了就自动收起
+      if (sheet && sheet.classList.contains('is-open')) { clearTimeout(closeTimer); closeTimer = setTimeout(closeSheet, 900); }
     } else if (e.data === S.ENDED) {
       // 当背景音乐时循环播放
       if (wantPlay) { player.seekTo(0, true); player.playVideo(); return; }
@@ -138,14 +146,14 @@
     }, 120);
   }
 
-  function startPlay() {
-    blocked = false;
+  // fromButton：客人点了 ♪。放不出来就弹出播放框；封面那次放不出来只是安静地不响
+  function startPlay(fromButton) {
     fadeIn = true;
+    sheetOnFail = !!fromButton;
     safeVolume(0);
     try { player.playVideo(); } catch (e) {}
-    // 3.5 秒后还没开始播：多半是浏览器不允许网页代按播放
     clearTimeout(checkTimer);
-    checkTimer = setTimeout(function () { checkStarted(0); }, 3500);
+    checkTimer = setTimeout(function () { checkStarted(0); }, fromButton && blocked ? 1500 : 3500);
     render();
   }
   function checkStarted(round) {
@@ -157,18 +165,10 @@
     clearInterval(fadeTimer);
     safeVolume(VOLUME);
     render();
+    if (sheetOnFail) openSheet();
   }
 
-  function goToPlayer() {
-    if (!box) return;
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    box.classList.remove('is-hint');
-    void box.offsetWidth;
-    box.classList.add('is-hint');
-    setTimeout(function () { box.classList.remove('is-hint'); }, 2600);
-  }
-
-  function setPlaying(on) {
+  function setPlaying(on, fromButton) {
     if (!available || failed) return;
     if (!on) {
       wantPlay = false; fadeIn = false;
@@ -177,14 +177,19 @@
       render();
       return;
     }
-    if (blocked) { goToPlayer(); return; }
     wantPlay = true;
-    if (ready) startPlay(); else render();
+    if (ready) startPlay(fromButton); else render();
   }
-  function toggle() { setPlaying(!(playing || (wantPlay && !blocked))); }
+  function toggle() { setPlaying(!(playing || (wantPlay && !blocked)), true); }
+
+  function status() {
+    var s = null, t = null;
+    try { s = player.getPlayerState(); t = Math.round(player.getCurrentTime()); } catch (e) {}
+    return { ready: ready, failed: failed, playing: playing, wantPlay: wantPlay, blocked: blocked, sheetOpen: !!(sheet && sheet.classList.contains('is-open')), ytState: s, time: t };
+  }
 
   if (available) {
-    buildBox();
+    buildSheet();
     if (wrap) wrap.hidden = false;
     if (sw) sw.checked = true;          // 默认「伴随音乐打开」，客人可以取消勾选
     loadApi();
@@ -195,11 +200,6 @@
     wrap.hidden = true;
   }
 
-  function status() {
-    var s = null, t = null;
-    try { s = player.getPlayerState(); t = Math.round(player.getCurrentTime()); } catch (e) {}
-    return { ready: ready, failed: failed, playing: playing, wantPlay: wantPlay, blocked: blocked, ytState: s, time: t };
-  }
-  window.InvitationSoundtrack = { available: available, setPlaying: setPlaying, toggle: toggle, open: goToPlayer, status: status };
+  window.InvitationSoundtrack = { available: available, setPlaying: setPlaying, toggle: toggle, open: openSheet, status: status };
   render();
 })();
