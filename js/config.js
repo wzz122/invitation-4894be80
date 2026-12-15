@@ -125,13 +125,17 @@ window.INVITE_SAMPLE = {
   },
 };
 
-// 背景音乐：用 YouTube 官方嵌入播放器播放乐队官方频道的音源，网站里不放音频文件。
-// 换歌只改 youtubeId（YouTube 网址 watch?v= 后面那串）。注意先确认那个视频在日本能播放、允许嵌入。
-// 原来那个 VEVO 视频（bxlLAdXypCY）只在美国、加拿大能播，日本客人打不开，所以换成官方频道的音源版。
+// 背景音乐：用视频网站的官方嵌入播放器播放，网站里不放音频文件。
+// youtubeId：YouTube 网址 watch?v= 后面那串。注意先确认那个视频在日本能播放、允许嵌入。
+//   原来那个 VEVO 视频（bxlLAdXypCY）只在美国、加拿大能播，日本客人打不开，所以换成官方频道的音源版。
+// bilibiliId：B 站网址 /video/ 后面那串 BV 号，给中国大陆的客人用（大陆打不开 YouTube）。
+//   网易云音乐上这首是会员歌、不能外链；B 站这个是网友 2020 年上传的完整版（3:55，带中英字幕）。
+//   如果哪天被删了，换成 BV1yu4y1H7W8（同一首，3:53）。
 window.INVITE.musicTrack = {
   title: 'Life Is Beautiful',
   artist: 'The Afters',
   youtubeId: 'X_obUaV2-kI',
+  bilibiliId: 'BV1nD4y1S7Dq',
   src: ''
 };
 window.INVITE.musicPreview = false;
